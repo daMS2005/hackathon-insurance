@@ -78,7 +78,10 @@ def complete(messages: list) -> tuple[str, dict]:
 
 @router.post("/api/chat")
 def chat(body: dict = Body(...)):  # sync: FastAPI runs it in a thread, so long model calls don't block
-    history = body.get("messages") or [{"role": "user", "content": body.get("message") or body.get("input") or ""}]
+    print("chat body keys:", sorted(body), flush=True)
+    # Callers name the text differently (message, input, query, prompt...): take the first string field.
+    text = next((v for k, v in body.items() if isinstance(v, str) and k not in ("session_id", "model")), "")
+    history = body.get("messages") or [{"role": "user", "content": text}]
     session_id = body.get("session_id") or str(uuid.uuid4())
     messages = [{"role": "system", "content": SYSTEM}, *history]
 
