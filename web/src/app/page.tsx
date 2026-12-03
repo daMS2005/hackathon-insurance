@@ -1,4 +1,5 @@
-import { Suspense } from "react";
+import { createElement, Suspense } from "react";
+import Script from "next/script";
 import Chat from "./chat";
 
 const API = process.env.NEXT_PUBLIC_API_URL;
@@ -52,6 +53,12 @@ export default function Home() {
         <Suspense fallback={<p className="text-zinc-500">Loading claims…</p>}>
           <Claims />
         </Suspense>
+      </section>
+      <section>
+        <h2 className="mb-3 text-lg font-medium">Report an accident</h2>
+        <p className="text-zinc-600 dark:text-zinc-400">Call the ClaimPilot agent with the voice button in the corner.</p>
+        {createElement("elevenlabs-convai", { "agent-id": process.env.NEXT_PUBLIC_ELEVENLABS_AGENT_ID })}
+        <Script src="https://unpkg.com/@elevenlabs/convai-widget-embed" />
       </section>
       <section>
         <h2 className="mb-3 text-lg font-medium">Ask the claims assistant</h2>
