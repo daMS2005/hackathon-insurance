@@ -72,3 +72,7 @@ app.include_router(evidence_router)
 from review import router as review_router  # noqa: E402
 
 app.include_router(review_router)
+
+from accounts import router as accounts_router  # noqa: E402
+
+app.include_router(accounts_router)
