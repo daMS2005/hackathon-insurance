@@ -51,3 +51,29 @@ def customers():
                       (select count(*) from claims c where c.policy_id = p.id) as claims
                from customers cu join policies p on p.customer_id = cu.id
                where p.product = 'auto' order by cu.created_at desc""").fetchall()
+
+
+@router.post("/claims")
+def file_claim(body: dict = Body(...)):
+    """A policyholder (or a judge) files a new auto claim from the web; it lands in the insurer's queue."""
+    from psycopg.types.json import Jsonb
+
+    policy_number, what = body.get("policy_number"), (body.get("description") or "").strip()
+    if not policy_number or not what or not body.get("incident_date"):
+        raise HTTPException(422, "policy_number, incident_date and description are required")
+    injured, police, amount = bool(body.get("injuries")), bool(body.get("police_attended")), body.get("amount_claimed") or None
+    priority = "urgent" if injured else "high" if amount and float(amount) >= 10000 else "normal"
+    description = " ".join(filter(None, [
+        f"{body.get('location').strip()}:" if body.get("location") else None, what,
+        "Injuries reported." if injured else "No injuries.", "Police attended." if police else None]))
+    with db() as conn:
+        policy = conn.execute("select id from policies where policy_number = %s and product = 'auto'", (policy_number,)).fetchone()
+        if not policy:
+            raise HTTPException(404, "auto policy not found")
+        claim = conn.execute(
+            "insert into claims (policy_id, claim_number, incident_date, description, amount_claimed, status, priority) "
+            "values (%s, %s, %s, %s, %s, 'submitted', %s) returning id, claim_number, status, priority",
+            (policy["id"], f"CLM-{secrets.token_hex(3).upper()}", body["incident_date"], description, amount, priority)).fetchone()
+        conn.execute("insert into claim_events (claim_id, actor, event_type, payload) values (%s, 'customer', 'claim_created', %s)",
+                     (claim["id"], Jsonb({"channel": "web", "priority": priority})))
+    return claim
