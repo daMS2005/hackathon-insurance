@@ -8,7 +8,7 @@ type Plan = { plan: string; coverage_limit: number; deductible: number; premium:
 type Policy = { policy_number: string; coverage_limit: string; deductible: string; premium: string; ends_on: string };
 const usd = (n: number | string) => `$${Number(n).toLocaleString()}`;
 
-// After a Clerk sign-up: pick an auto plan, "buy" it (mock, no payment) and get a policy number.
+// After a Clerk sign-up: select an auto policy and get a policy number. The insurer side then uses its terms.
 export default function BuyPolicy() {
   const { user } = useUser();
   const email = user?.primaryEmailAddress?.emailAddress;
@@ -45,7 +45,7 @@ export default function BuyPolicy() {
     );
   return (
     <div className="space-y-3">
-      <p className="text-sm font-medium">Choose your auto plan to get a policy number (mock purchase, no payment).</p>
+      <p className="text-sm font-medium">Select your auto policy. Its coverage and deductible drive your claims and payouts.</p>
       {plans.map((p) => (
         <div key={p.plan} className="flex items-center justify-between rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
           <div>
@@ -53,7 +53,7 @@ export default function BuyPolicy() {
             <p className="text-sm text-zinc-500">Collision {usd(p.coverage_limit)} · deductible {usd(p.deductible)} · {usd(p.premium)}/yr</p>
           </div>
           <button onClick={() => buy(p.plan)} disabled={!!busy} className="rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50">
-            {busy === p.plan ? "Buying…" : "Buy (mock)"}
+            {busy === p.plan ? "Setting up…" : "Select"}
           </button>
         </div>
       ))}

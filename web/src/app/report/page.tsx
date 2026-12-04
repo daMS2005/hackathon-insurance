@@ -97,6 +97,18 @@ export default function Report() {
             <p className="text-xs font-medium uppercase tracking-wide text-emerald-600">Claim filed</p>
             <p className="font-mono text-xl font-semibold">{claim.claim_number}</p>
             <p className="text-sm text-zinc-500">Status: submitted · priority: {claim.priority}. It's already in the insurer's queue.</p>
+            {(() => {
+              const h = holders.find((x) => x.policy_number === policy);
+              const amt = Number(f.amount_claimed);
+              if (!h || !amt) return null;
+              const limit = Number(h.coverage_limit), ded = Number(h.deductible);
+              const pay = Math.max(0, Math.min(amt, limit) - ded);
+              return (
+                <p className="mt-2 text-sm">
+                  Under <b>{h.policy_number}</b> (limit ${limit.toLocaleString()}, deductible ${ded.toLocaleString()}): ${Math.min(amt, limit).toLocaleString()} − ${ded.toLocaleString()} = <b>${pay.toLocaleString()}</b> proposed. A different policy gives a different result. A human adjuster must approve it.
+                </p>
+              );
+            })()}
           </div>
           <label className="block rounded-xl border border-dashed border-zinc-400 p-5 text-center text-sm">
             <span className="font-medium">Add evidence</span>: photos, dashcam video, PDFs, voice notes. The AI sorts and reads each file.
