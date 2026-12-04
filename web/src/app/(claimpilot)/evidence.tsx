@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { SAMPLES } from "../samples";
 import { card, Pill, type Tone } from "./ui";
 
 const URL_ = `${process.env.NEXT_PUBLIC_API_URL}/claims/CLM-1042/evidence`;
@@ -35,7 +36,20 @@ export default function EvidenceGallery({ canUpload }: { canUpload?: boolean }) 
     load();
   }, [load]);
 
-  async function upload(files: FileList | null) {
+  async function addSample(s: { file: string; url: string }) {
+    const b = await fetch(s.url).then((r) => r.blob());
+    upload([new File([b], s.file, { type: b.type })]);
+  }
+
+  function drop(e: React.DragEvent) {
+    if (!canUpload) return;
+    e.preventDefault();
+    const sample = e.dataTransfer.getData("text/x-demo-sample");
+    if (sample) addSample(JSON.parse(sample));
+    else upload(e.dataTransfer.files);
+  }
+
+  async function upload(files: FileList | File[] | null) {
     for (const f of Array.from(files ?? [])) {
       setStatus(`Uploading ${f.name}… AI is sorting and reading your evidence.`);
       const r = await fetch(`${URL_}?filename=${encodeURIComponent(f.name)}`, { method: "POST", headers: { "Content-Type": f.type }, body: f }).catch(() => null);
@@ -72,7 +86,7 @@ export default function EvidenceGallery({ canUpload }: { canUpload?: boolean }) 
   }
 
   return (
-    <div className={`${card} flex flex-col gap-3.5 p-5`}>
+    <div className={`${card} flex flex-col gap-3.5 p-5`} onDragOver={(e) => canUpload && e.preventDefault()} onDrop={drop}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="text-[15px] font-semibold">{canUpload ? "Photos and dashcam video" : "Evidence from the insured"}</div>
@@ -89,6 +103,26 @@ export default function EvidenceGallery({ canUpload }: { canUpload?: boolean }) 
           </label>
         )}
       </div>
+      {canUpload && (
+        <div className="flex flex-col gap-2 rounded-lg border-[1.5px] border-dashed border-brand-line bg-paper2 p-3">
+          <div className="text-[13px] text-soft">Drop files anywhere on this card. Judges: drag a sample in, or click one, and see what the AI catches.</div>
+          <div className="flex flex-wrap gap-2">
+            {SAMPLES.map((s) => (
+              <button
+                key={s.file}
+                draggable
+                onDragStart={(e) => e.dataTransfer.setData("text/x-demo-sample", JSON.stringify(s))}
+                onClick={() => addSample(s)}
+                title={`${s.what}. AI should notice: ${s.catch}`}
+                className="cursor-grab rounded-md border border-line bg-card px-2.5 py-1.5 text-left text-xs hover:border-brand"
+              >
+                <div className="font-medium">{s.file}</div>
+                <div className="text-muted">{s.catch}</div>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       {status && <div className="text-[13px] text-muted" role="status">{status}</div>}
       {items?.length === 0 && <div className="text-sm text-muted">No evidence yet.</div>}
 
