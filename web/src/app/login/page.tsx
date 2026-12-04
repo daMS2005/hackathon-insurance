@@ -1,6 +1,7 @@
 "use client";
 
-import { Show, SignIn, useUser } from "@clerk/nextjs";
+import { Show, SignIn, SignUp, useUser } from "@clerk/nextjs";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -13,6 +14,7 @@ const PERSONAS = [
 export default function Login() {
   const router = useRouter();
   const { user } = useUser();
+  const [signUp, setSignUp] = useState(false);
 
   return (
     <main className="mx-auto w-full max-w-md space-y-8 p-8 pt-16 font-sans">
@@ -20,14 +22,10 @@ export default function Login() {
         <Link href="/" className="text-sm text-blue-700">← ClaimPilot</Link>
         <h1 className="mt-2 text-2xl font-semibold">Sign in</h1>
       </div>
-      <Show when="signed-out">
-        <SignIn routing="hash" forceRedirectUrl="/login" />
-      </Show>
-      <Show when="signed-in">
-        <p className="text-sm text-zinc-500">
-          Signed in{user?.primaryEmailAddress ? ` as ${user.primaryEmailAddress.emailAddress}` : ""}. Choose a demo view (synthetic data).
-        </p>
-        <div className="grid gap-3">
+      <p className="text-sm text-zinc-500">
+        {user?.primaryEmailAddress ? `Signed in as ${user.primaryEmailAddress.emailAddress}. ` : "Judges: no account needed. "}Choose a demo view (synthetic data).
+      </p>
+      <div className="grid gap-3">
           {PERSONAS.map((p) => (
             <button key={p.role}
               onClick={() => { sessionStorage.setItem("claimpilot-user", JSON.stringify({ role: p.role, name: p.name })); router.push(p.to); }}
@@ -37,7 +35,15 @@ export default function Login() {
               <p className="text-sm text-zinc-500">{p.blurb}</p>
             </button>
           ))}
+      </div>
+      <Show when="signed-out">
+        <div className="flex items-center justify-between pt-4">
+          <p className="text-xs uppercase tracking-wide text-zinc-500">{signUp ? "Or create an account" : "Or sign in with your account"}</p>
+          <button onClick={() => setSignUp(!signUp)} className="text-sm font-medium text-blue-600">
+            {signUp ? "I have an account" : "Create an account"}
+          </button>
         </div>
+        {signUp ? <SignUp routing="hash" forceRedirectUrl="/login" /> : <SignIn routing="hash" forceRedirectUrl="/login" />}
       </Show>
     </main>
   );

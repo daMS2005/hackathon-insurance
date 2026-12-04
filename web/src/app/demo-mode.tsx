@@ -9,7 +9,7 @@ function startCall() {
 
 const Creds = ({ who }: { who: string }) => (
   <p className="mt-3 rounded-lg bg-white/5 p-3 text-sm">
-    Log in → sign in or create an account (Clerk, any email) → choose <b>{who} demo</b>.
+    Log in → click <b>{who} demo</b> (no account needed), or create your own account with Clerk.
   </p>
 );
 
@@ -34,7 +34,7 @@ const STEPS = [
     title: "2 · See the claim land with the insurer",
     body: (
       <>
-        <p>Open the login in a new tab, sign in and pick <b>Adjuster demo</b>. Your call's claim appears at the top of the queue within about 10 seconds, with no manual entry.</p>
+        <p>Open the login in a new tab and pick <b>Adjuster demo</b>. Your call's claim appears at the top of the queue within about 10 seconds, with no manual entry.</p>
         <Creds who="Adjuster" />
       </>
     ),
