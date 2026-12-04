@@ -41,6 +41,7 @@ export default function BuyPolicy() {
         <p className="text-sm text-zinc-500">
           Collision limit {usd(policy.coverage_limit)} · deductible {usd(policy.deductible)} · {usd(policy.premium)}/yr · until {policy.ends_on}
         </p>
+        <a href="/report" className="mt-3 inline-block rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white">File a claim on this policy →</a>
       </div>
     );
   return (
