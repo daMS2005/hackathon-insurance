@@ -35,3 +35,5 @@ Verbatim New York statutes and regulations for the claims agent, retrieved 2026-
 | Insurance Law §405(a) | fraud.md | https://www.nysenate.gov/legislation/laws/ISC/405 | Yes |
 | Insurance Law §409(a)–(c) | fraud.md | https://www.nysenate.gov/legislation/laws/ISC/409 | Yes |
 | Penal Law §176.05 | fraud.md | https://www.nysenate.gov/legislation/laws/PEN/176.05 | Yes |
+
+Official-source leads for each provision, found with Tavily search: [tavily-sources.md](tavily-sources.md).
