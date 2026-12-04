@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import ClerkSignIn from "./clerk";
 
 // Demo accounts for judges. Synthetic personas, no real authentication.
 const ACCOUNTS = [
@@ -28,8 +29,10 @@ export default function Login() {
       <div>
         <a href="/" className="text-sm text-blue-700">← ClaimPilot</a>
         <h1 className="mt-2 text-2xl font-semibold">Sign in</h1>
-        <p className="text-sm text-zinc-500">Judges: pick a demo account to fill in the form.</p>
+        <p className="text-sm text-zinc-500">Sign in with your own account, or pick a demo account below.</p>
       </div>
+      <ClerkSignIn />
+      <p className="text-sm font-medium text-zinc-500">Demo accounts</p>
       <div className="grid gap-3">
         {ACCOUNTS.map((a) => (
           <button key={a.role} onClick={() => { setEmail(a.email); setPassword(a.password); setError(""); }}
@@ -51,7 +54,7 @@ export default function Login() {
         </label>
         {error && <p className="text-sm text-red-600">{error}</p>}
         <button className="w-full rounded bg-blue-700 py-2 font-medium text-white hover:bg-blue-800">Sign in</button>
-        <p className="text-xs text-zinc-500">Demo sign-in with synthetic accounts (password: demo). Production would use Clerk.</p>
+        <p className="text-xs text-zinc-500">Demo accounts skip Clerk (password: demo).</p>
       </form>
     </main>
   );
