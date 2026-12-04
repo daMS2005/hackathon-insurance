@@ -41,6 +41,7 @@ def list_claims():
                from claims c
                join policies p on p.id = c.policy_id
                join customers cu on cu.id = p.customer_id
+               where p.product = 'auto'
                order by c.created_at desc"""
         ).fetchall()
 
@@ -63,3 +64,7 @@ def get_claim(claim_id: str):
 from voice import router as voice_router  # noqa: E402  (after db(): voice imports it)
 
 app.include_router(voice_router)
+
+from evidence import router as evidence_router  # noqa: E402
+
+app.include_router(evidence_router)
