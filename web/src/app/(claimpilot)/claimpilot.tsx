@@ -56,6 +56,7 @@ const initial = () => ({
 });
 export type State = ReturnType<typeof initial>;
 
+const onTheme = (cb: () => void) => (addEventListener("cp-theme", cb), () => removeEventListener("cp-theme", cb));
 const now = () => new Date().toTimeString().slice(0, 5);
 
 function useClaimPilot() {
@@ -156,6 +157,8 @@ export default function ClaimPilot({ children }: { children: ReactNode }) {
   // Set by /login's demo accounts; sessionStorage is browser-only, so the server renders no name.
   const rawUser = useSyncExternalStore(() => () => {}, () => sessionStorage.getItem("claimpilot-user"), () => null);
   const user = rawUser ? (JSON.parse(rawUser) as { name: string }) : null;
+  // Theme: saved choice, else the OS setting. The server always renders light.
+  const dark = useSyncExternalStore(onTheme, () => localStorage.getItem("cp-theme") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"), () => "light") === "dark";
 
   function confirmModal() {
     if (s.modal === "draft") {
@@ -183,7 +186,7 @@ export default function ClaimPilot({ children }: { children: ReactNode }) {
   const modal = s.modal && MODALS[s.modal];
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className={`cp flex min-h-screen flex-col bg-paper text-ink ${dark ? "dark" : ""}`}>
       <div className="flex flex-wrap items-center justify-between gap-4 bg-night px-5 py-2 text-[13px] text-[#C9D2E6]">
         <div className="flex items-center gap-2.5">
           <span className="font-mono text-[11px] font-semibold tracking-[.06em] text-[#9FB3DA]">DEMO · SYNTHETIC DATA</span>
@@ -197,6 +200,15 @@ export default function ClaimPilot({ children }: { children: ReactNode }) {
         </div>
         <div className="flex items-center gap-3">
           {user && <span>Signed in as <b className="font-medium text-white">{user.name}</b></span>}
+          <button
+            className="cursor-pointer hover:text-white"
+            onClick={() => {
+              localStorage.setItem("cp-theme", dark ? "light" : "dark");
+              dispatchEvent(new Event("cp-theme"));
+            }}
+          >
+            {dark ? "Light mode" : "Dark mode"}
+          </button>
           <Link href="/login" className="hover:text-white" onClick={() => sessionStorage.removeItem("claimpilot-user")}>
             Sign out
           </Link>
@@ -213,7 +225,7 @@ export default function ClaimPilot({ children }: { children: ReactNode }) {
       </div>
 
       <div className="flex min-h-0 flex-1">
-        <aside className={`flex w-[220px] flex-none flex-col gap-1 px-3.5 py-[22px] ${insured ? "border-r border-line bg-paper2" : "bg-ink"}`}>
+        <aside className={`flex w-[220px] flex-none flex-col gap-1 px-3.5 py-[22px] ${insured ? "border-r border-line bg-paper2" : "bg-navy"}`}>
           <div className="flex items-center gap-2.5 px-2 pb-[22px]">
             <div className={`grid size-[26px] place-items-center rounded-[7px] font-mono text-[11px] font-semibold text-white ${insured ? "bg-brand" : "bg-[#2F6FE4]"}`}>CP</div>
             <div className={`text-[15px] font-semibold ${insured ? "" : "text-white"}`}>ClaimPilot</div>
@@ -224,7 +236,7 @@ export default function ClaimPilot({ children }: { children: ReactNode }) {
               onClick={n.go}
               className={`cursor-pointer rounded-[7px] px-2.5 py-[9px] text-left text-sm font-medium ${
                 insured
-                  ? n.on ? "bg-[#E8EFFC] text-[#1A4FB0]" : "text-soft hover:bg-hover"
+                  ? n.on ? "bg-info-bg text-info" : "text-soft hover:bg-hover"
                   : n.on ? "bg-white/10 text-white" : "text-[#C9D2E6] hover:bg-white/14"
               }`}
             >
@@ -234,7 +246,7 @@ export default function ClaimPilot({ children }: { children: ReactNode }) {
           <div className="flex-1" />
           {insured ? (
             <div className="flex items-center gap-2.5 px-2 pt-3">
-              <div className="grid size-[30px] place-items-center rounded-full bg-[#DCE3F2] text-xs font-semibold">AM</div>
+              <div className="grid size-[30px] place-items-center rounded-full bg-info-bg text-xs font-semibold">AM</div>
               <div className="text-[13px] font-medium">Alex Morgan</div>
             </div>
           ) : (
@@ -249,7 +261,7 @@ export default function ClaimPilot({ children }: { children: ReactNode }) {
 
       {modal && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-[rgba(11,20,39,.45)] p-5" onClick={() => set({ modal: null })}>
-          <div className="flex w-full max-w-[460px] flex-col gap-3.5 rounded-[14px] bg-white p-6 shadow-[0_20px_50px_rgba(11,20,39,.3)]" onClick={(e) => e.stopPropagation()}>
+          <div className="flex w-full max-w-[460px] flex-col gap-3.5 rounded-[14px] bg-card p-6 shadow-[0_20px_50px_rgba(11,20,39,.3)]" onClick={(e) => e.stopPropagation()}>
             <div className="text-lg font-semibold">{modal[0]}</div>
             <div className="text-sm/[1.6] text-soft">{modal[1]}</div>
             <div className="mt-1.5 flex justify-end gap-2.5">
@@ -260,7 +272,7 @@ export default function ClaimPilot({ children }: { children: ReactNode }) {
         </div>
       )}
       {app.toast && (
-        <div className="fixed bottom-6 left-1/2 z-60 max-w-[90vw] -translate-x-1/2 rounded-[10px] bg-ink px-[18px] py-3 text-sm text-white shadow-[0_10px_30px_rgba(11,20,39,.3)]">
+        <div className="fixed bottom-6 left-1/2 z-60 max-w-[90vw] -translate-x-1/2 rounded-[10px] bg-navy px-[18px] py-3 text-sm text-white shadow-[0_10px_30px_rgba(11,20,39,.3)]">
           {app.toast}
         </div>
       )}

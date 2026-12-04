@@ -1,6 +1,7 @@
 "use client";
 
 import { LINES, useApp, type App } from "./claimpilot";
+import EvidenceGallery from "./evidence";
 import { btn, btn2, card, link, Pill, type Tone } from "./ui";
 
 export default function Insured() {
@@ -25,7 +26,7 @@ function Home({ app }: { app: App }) {
         <div className="mt-1 text-[28px]/[1.2] font-semibold">Good afternoon, Alex</div>
       </div>
       <div className="grid grid-cols-[repeat(auto-fit,minmax(340px,1fr))] gap-5">
-        <div className="flex flex-col gap-[18px] rounded-[14px] bg-ink p-7 text-white">
+        <div className="flex flex-col gap-[18px] rounded-[14px] bg-navy p-7 text-white">
           <div className="font-mono text-xs font-semibold tracking-[.06em] text-[#9FB3DA]">REPORT AN ACCIDENT</div>
           <div className="text-[22px]/[1.3] font-semibold text-pretty">
             Talk to our AI claims assistant. It checks that you&apos;re safe, opens your claim and tells you what to collect.
@@ -98,7 +99,7 @@ function Call({ app }: { app: App }) {
     <div className="flex flex-1 flex-wrap content-start">
       <div className="flex min-w-0 flex-[1_1_440px] flex-col gap-5 px-8 py-7">
         <div className={`${card} flex flex-wrap items-center gap-5 rounded-[14px] px-6 py-5`}>
-          <div className="grid size-14 place-items-center rounded-full bg-ink">
+          <div className="grid size-14 place-items-center rounded-full bg-navy">
             <div className="flex items-center gap-[3px]">
               {[10, 20, 14, 22, 9].map((h, i) => (
                 <div key={i} className={`w-[3px] rounded-sm ${i % 2 ? "bg-white" : "bg-[#7FA6F0]"}`} style={{ height: h }} />
@@ -110,7 +111,7 @@ function Call({ app }: { app: App }) {
             <div className="mt-[3px] text-[13px] text-muted">You&apos;re speaking with an AI, not a person · Transcript stored with your consent</div>
           </div>
           <div className="flex gap-2.5">
-            <button className={`${btn2} ${s.muted ? "bg-[#FDF3E1]!" : ""}`} onClick={() => set({ muted: !s.muted })}>
+            <button className={`${btn2} ${s.muted ? "bg-warn-bg!" : ""}`} onClick={() => set({ muted: !s.muted })}>
               {s.muted ? "Unmute" : "Mute"}
             </button>
             <button className="cursor-pointer rounded-lg bg-danger px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#951D13]" onClick={app.endCall}>
@@ -123,9 +124,9 @@ function Call({ app }: { app: App }) {
           {LINES.slice(0, s.callStep).map((l, i) => (
             <div
               key={i}
-              className={`max-w-[620px] rounded-[14px] border px-4 py-3.5 text-[15px]/[1.55] ${l.ai ? "self-start border-line bg-white" : "self-end border-[#E8EFFC] bg-[#E8EFFC]"}`}
+              className={`max-w-[620px] rounded-[14px] border px-4 py-3.5 text-[15px]/[1.55] ${l.ai ? "self-start border-line bg-card" : "self-end border-info-bg bg-info-bg"}`}
             >
-              <div className={`mb-1 text-xs font-semibold ${l.ai ? "text-[#1A4FB0]" : "text-soft"}`}>{l.ai ? "AI assistant" : "You"}</div>
+              <div className={`mb-1 text-xs font-semibold ${l.ai ? "text-info" : "text-soft"}`}>{l.ai ? "AI assistant" : "You"}</div>
               {l.text}
               {l.items?.map((it) => <div key={it} className="pl-1.5 text-soft">· {it}</div>)}
             </div>
@@ -148,7 +149,7 @@ function Call({ app }: { app: App }) {
               <div key={label} className="flex gap-3 border-b border-line2 py-2.5">
                 <div
                   className={`grid size-5 flex-none place-items-center rounded-full border-2 text-[10px] font-semibold text-white ${
-                    ok ? "border-[#1E7B4F] bg-[#1E7B4F]" : cur ? "border-brand" : "border-input"
+                    ok ? "border-ok-solid bg-ok-solid" : cur ? "border-brand" : "border-input"
                   }`}
                 >
                   {ok && "✓"}
@@ -201,7 +202,7 @@ function Claim({ app }: { app: App }) {
         <Pill tone={app.statusTone}>{app.status}</Pill>
       </div>
       {s.approved && (
-        <div className="rounded-xl border border-[#BFE0CC] bg-[#E6F4EC] px-5 py-4 text-[15px]/[1.5] text-[#14412A]">
+        <div className="rounded-xl border border-ok-line bg-ok-bg px-5 py-4 text-[15px]/[1.5] text-ok-strong">
           <b>Your settlement of $4,350.00 was approved.</b> Payment is simulated in this demo.
         </div>
       )}
@@ -210,7 +211,7 @@ function Claim({ app }: { app: App }) {
           const past = i < stage || s.approved;
           const now = i === stage && !s.approved;
           return (
-            <div key={label} className={`border-t-[3px] px-4 py-3.5 ${past ? "border-[#1E7B4F]" : now ? "border-brand bg-brand-soft" : "border-line"}`}>
+            <div key={label} className={`border-t-[3px] px-4 py-3.5 ${past ? "border-ok-solid" : now ? "border-brand bg-brand-soft" : "border-line"}`}>
               <div className={`text-[13px] font-medium ${past || now ? "" : "text-faint"}`}>{label}</div>
               <div className="text-xs text-muted">{past ? "Done" : now ? "Now" : " "}</div>
             </div>
@@ -233,7 +234,7 @@ function Claim({ app }: { app: App }) {
         <div className="flex flex-col gap-5">
           <button
             onClick={app.upload}
-            className="flex cursor-pointer flex-col gap-3 rounded-xl border-[1.5px] border-dashed border-[#B9C6E2] bg-white p-5 text-left hover:border-brand hover:bg-[#FBFCFF]"
+            className="flex cursor-pointer flex-col gap-3 rounded-xl border-[1.5px] border-dashed border-brand-line bg-card p-5 text-left hover:border-brand hover:bg-hover"
           >
             <div className="text-[15px] font-semibold">Upload evidence</div>
             <div className="text-[13px]/[1.5] text-muted">Drag files here or browse. PDF, JPEG, PNG or WebP, up to 20 MB each.</div>
@@ -260,6 +261,7 @@ function Claim({ app }: { app: App }) {
           </div>
         </div>
       </div>
+      <EvidenceGallery canUpload />
     </div>
   );
 }

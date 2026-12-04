@@ -3,17 +3,17 @@ import type { ReactNode } from "react";
 export type Tone = "green" | "amber" | "red" | "blue" | "grey" | "indigo";
 
 const TONES: Record<Tone, string> = {
-  green: "bg-[#E6F4EC] text-ok",
-  amber: "bg-[#FDF3E1] text-[#8A5A0B]",
-  red: "bg-[#FDECEA] text-danger",
-  blue: "bg-[#E8EFFC] text-[#1A4FB0]",
+  green: "bg-ok-bg text-ok",
+  amber: "bg-warn-bg text-warn",
+  red: "bg-danger-bg text-danger",
+  blue: "bg-info-bg text-info",
   grey: "bg-line2 text-soft",
-  indigo: "bg-[#EEF0FA] text-[#3B3F9E]",
+  indigo: "bg-ai-bg text-ai",
 };
 
-export const card = "rounded-xl border border-line bg-white";
+export const card = "rounded-xl border border-line bg-card";
 export const btn = "cursor-pointer rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover";
-export const btn2 = "cursor-pointer rounded-lg border border-input bg-white px-4 py-2.5 text-sm font-medium hover:bg-paper2";
+export const btn2 = "cursor-pointer rounded-lg border border-input bg-card px-4 py-2.5 text-sm font-medium hover:bg-paper2";
 export const link = "cursor-pointer text-brand hover:underline";
 
 export function Pill({ tone, children }: { tone: Tone; children: ReactNode }) {
