@@ -31,6 +31,11 @@ const STEPS = [
     action: { label: "Start the call", onClick: startCall },
   },
   {
+    title: "1b · Or make your own case online",
+    body: <p>No microphone? Press <b>File a claim online</b>: pick a policy, describe your crash, add any photos or dashcam video, and watch the AI read them. Your claim appears in the insurer's queue within seconds, prioritized automatically (injury = urgent).</p>,
+    action: { label: "File a claim", href: "/report" },
+  },
+  {
     title: "2 · Watch it land in the insurer's queue",
     body: (
       <>

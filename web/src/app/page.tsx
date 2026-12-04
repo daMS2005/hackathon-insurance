@@ -26,6 +26,7 @@ export default function Home() {
         <div className="mt-10"><DemoMode /></div>
         <div className="mt-4 flex flex-col gap-3 sm:flex-row">
           <a href="/login" className="rounded-xl bg-white px-6 py-3 font-medium text-slate-950 hover:bg-slate-200">Log in</a>
+          <a href="/report" className="rounded-xl border border-white/25 px-6 py-3 font-medium text-white hover:bg-white/10">File a claim online</a>
           <CallButton />
         </div>
       </section>
