@@ -62,6 +62,10 @@ export default function Home() {
         <p className="max-w-2xl text-lg text-zinc-600 dark:text-zinc-400">
           The AI claims assistant for auto insurers. Policyholders report a collision by voice or chat, get answers grounded in their own policy, and adjusters get a complete claim in their queue.
         </p>
+        <div className="flex flex-wrap gap-3 pt-2">
+          <a href="/login" className="rounded-lg bg-blue-700 px-4 py-2 font-medium text-white hover:bg-blue-800">Sign in as policyholder</a>
+          <a href="/login" className="rounded-lg border border-blue-700 px-4 py-2 font-medium text-blue-700">Sign in as adjuster</a>
+        </div>
       </header>
 
       <section id="criteria" className="grid gap-4 sm:grid-cols-2">
