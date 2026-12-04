@@ -37,7 +37,7 @@ PROVIDERS = [
 AGENT_ID = (os.getenv("PRISM_AGENT_ID") or "claimpilot-chat-v1")  # bump on every deployed version
 
 
-def trace(session_id: str, model: str, messages: list, output: str, latency_ms: int, usage: dict) -> None:
+def trace(session_id: str, model: str, messages: list, output: str, latency_ms: int, usage: dict, agent: tuple = None) -> None:
     key, project = os.getenv("PRISM_API_KEY"), os.getenv("PRISM_PROJECT_ID")
     if not (key and project):
         return
@@ -50,7 +50,7 @@ def trace(session_id: str, model: str, messages: list, output: str, latency_ms: 
                 "output_message": output, "latency_ms": latency_ms,
                 "token_count_input": usage.get("prompt_tokens", 0),
                 "token_count_output": usage.get("completion_tokens", 0),
-                "agent_id": AGENT_ID, "agent_name": "ClaimPilot chat", "session_id": session_id,
+                "agent_id": (agent or (AGENT_ID,))[0], "agent_name": (agent or (0, "ClaimPilot chat"))[1], "session_id": session_id,
             },
             timeout=5,
         )

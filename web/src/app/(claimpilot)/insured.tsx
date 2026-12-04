@@ -231,10 +231,20 @@ function Claim({ app }: { app: App }) {
           ))}
         </div>
         <div className="flex flex-col gap-5">
-          <button
-            onClick={app.upload}
-            className="flex cursor-pointer flex-col gap-3 rounded-xl border-[1.5px] border-dashed border-brand-line bg-card p-5 text-left hover:border-brand hover:bg-hover"
-          >
+          <div className="flex flex-col gap-3 rounded-xl border border-warn-line bg-warn-bg p-5">
+            <div className="text-[15px] font-semibold">Demo kit for judges</div>
+            <div className="text-[13px]/[1.5] text-soft">
+              Download sample files and upload them yourself: the estimate under Repair estimate, the photo or video under Photos and dashcam video. Or fill the estimate in one click.
+            </div>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-medium">
+              <a className={link} href="/demo/repair_estimate.pdf" download>repair_estimate.pdf</a>
+              <a className={link} href="/demo/damage_front_bumper.jpg" download>damage_front_bumper.jpg</a>
+              <a className={link} href="/demo/dashcam-sample.mp4" download="dashcam_footage.mp4">dashcam_footage.mp4</a>
+              <button className={`${btn} ml-auto`} onClick={app.upload}>Fill with sample data</button>
+            </div>
+          </div>
+          <label className="flex cursor-pointer flex-col gap-3 rounded-xl border-[1.5px] border-dashed border-brand-line bg-card p-5 text-left hover:border-brand hover:bg-hover">
+            <input type="file" accept=".pdf,image/*" hidden disabled={s.estimate !== "missing"} onChange={(e) => e.target.files?.[0] && app.upload()} />
             <div className="text-[15px] font-semibold">Repair estimate</div>
             <div className="text-[13px]/[1.5] text-muted">Your adjuster needs the body shop&apos;s estimate to work out the payout.</div>
             {s.estimate === "uploading" && (
@@ -246,7 +256,7 @@ function Claim({ app }: { app: App }) {
             <span className="self-start rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white">
               {s.estimate === "missing" ? "Upload repair estimate" : s.estimate === "uploading" ? "Uploading…" : "Estimate uploaded"}
             </span>
-          </button>
+          </label>
           <div className={`${card} flex flex-col gap-2.5 p-5`}>
             <div className="text-[15px] font-semibold">Deadlines</div>
             <div className="text-sm/[1.5]">Submit your repair estimate by <b>Dec 17, 2026</b></div>

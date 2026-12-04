@@ -17,7 +17,7 @@ export const LINES = [
   {
     ai: true,
     text: "I'll help you open a claim. When it's safe to do so, please collect the following:",
-    items: ["Photos of the damaged areas.", "Photos of both vehicles and license plates.", "The other driver's insurance information.", "Witness contact information, if available."],
+    items: ["Photos of the damaged areas.", "Photos of both vehicles and license plates.", "The other driver's insurance information.", "Witness contact information, if available.", "Dashcam footage, if your car has a dashcam."],
   },
   { ai: true, text: "Your claim number is CLM-1042. I've prepared a secure link to upload everything. Is there anything else I can help with?" },
 ];

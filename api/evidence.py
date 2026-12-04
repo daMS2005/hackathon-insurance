@@ -12,6 +12,7 @@ import httpx
 from fastapi import APIRouter, HTTPException, Request
 from psycopg.types.json import Jsonb
 
+from analyst import analyze
 from main import db
 
 router = APIRouter()
@@ -26,8 +27,10 @@ def storage(path: str) -> tuple[str, dict]:
 
 
 def find_claim(conn, ref: str) -> dict:
-    col = "id::text" if re.fullmatch(r"[0-9a-f-]{36}", ref) else "claim_number"
-    claim = conn.execute(f"select id from claims where {col} = %s", (ref,)).fetchone()
+    col = "c.id::text" if re.fullmatch(r"[0-9a-f-]{36}", ref) else "c.claim_number"
+    claim = conn.execute(
+        "select c.id, c.claim_number, c.description, c.incident_date, c.amount_claimed, p.policy_number, p.product, "
+        f"p.deductible, p.coverage_limit from claims c join policies p on p.id = c.policy_id where {col} = %s", (ref,)).fetchone()
     if not claim:
         raise HTTPException(404, "claim not found")
     return claim
@@ -79,8 +82,42 @@ async def upload_evidence(ref: str, request: Request, filename: str = "evidence"
             "returning id, kind, storage_path, extracted, created_at",
             (doc_id, claim["id"], path, kind, Jsonb({"filename": filename, "mime": mime, "bytes": len(body)})),
         ).fetchone()
+        conn.commit()
+        doc = save_analysis(conn, claim, doc, body, mime, filename)
         conn.execute(
             "insert into claim_events (claim_id, actor, event_type, payload) values (%s, 'customer', 'document_added', %s)",
             (claim["id"], Jsonb({"document_id": str(doc_id), "kind": kind})),
         )
     return {**doc, "url": signed([path]).get(path)}
+
+
+def save_analysis(conn, claim: dict, doc: dict, data: bytes, mime: str, filename: str) -> dict:
+    try:
+        analysis = analyze(data, mime, filename, claim, session_id=f"evidence-{claim['claim_number']}")
+    except Exception as e:  # analysis must never lose the upload
+        analysis = {"error": f"analysis failed: {type(e).__name__}"}
+    extracted = {**(doc.get("extracted") or {}), "analysis": analysis}
+    conn.execute("update claim_documents set extracted = %s where id = %s", (Jsonb(extracted), doc["id"]))
+    conn.execute(
+        "insert into claim_events (claim_id, actor, event_type, payload) values (%s, 'ai', 'evidence_analyzed', %s)",
+        (claim["id"], Jsonb({"document_id": str(doc["id"]), "category": analysis.get("category"), "red_flags": analysis.get("red_flags", [])})),
+    )
+    return {**doc, "extracted": extracted}
+
+
+@router.post("/claims/{ref}/evidence/{doc_id}/analyze")
+def reanalyze(ref: str, doc_id: str):
+    with db() as conn:
+        claim = find_claim(conn, ref)
+        doc = conn.execute("select id, kind, storage_path, extracted, created_at from claim_documents where id = %s and claim_id = %s",
+                           (doc_id, claim["id"])).fetchone()
+        if not doc:
+            raise HTTPException(404, "document not found")
+        url, h = storage(f"object/{BUCKET}/{doc['storage_path']}")
+        r = httpx.get(url, headers=h, timeout=120)
+        if r.status_code >= 300:
+            raise HTTPException(502, "storage download failed")
+        mime = r.headers.get("content-type", "application/octet-stream").split(";")[0]
+        name = (doc.get("extracted") or {}).get("filename") or doc["storage_path"].rsplit("/", 1)[-1]
+        doc = save_analysis(conn, claim, doc, r.content, mime, name)
+    return {**doc, "url": signed([doc["storage_path"]]).get(doc["storage_path"])}
