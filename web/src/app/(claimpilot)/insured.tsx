@@ -4,6 +4,14 @@ import { LINES, useApp, type App } from "./claimpilot";
 import EvidenceGallery from "./evidence";
 import { InsuredUpdates } from "./review";
 import { btn, btn2, card, link, Pill, type Tone } from "./ui";
+import Script from "next/script";
+import { createElement } from "react";
+
+// Opens the real ElevenLabs voice agent (widget bottom-right) by pressing its start button.
+function talkLive() {
+  const root = document.querySelector("elevenlabs-convai")?.shadowRoot;
+  Array.from(root?.querySelectorAll("button") ?? []).find((b) => /call|start/i.test(b.textContent ?? ""))?.click();
+}
 
 export default function Insured() {
   const app = useApp();
@@ -33,12 +41,16 @@ function Home({ app }: { app: App }) {
           </div>
           <div className="text-sm/[1.5] text-[#C9D2E6]">If anyone is injured or in danger, call 911 first.</div>
           <div className="flex flex-wrap items-center gap-3">
-            <button onClick={app.startCall} className="flex cursor-pointer items-center gap-2.5 rounded-[9px] bg-[#2F6FE4] px-5 py-[13px] text-[15px] font-semibold hover:bg-[#2560CC]">
+            <button onClick={talkLive} className="flex cursor-pointer items-center gap-2.5 rounded-[9px] bg-[#2F6FE4] px-5 py-[13px] text-[15px] font-semibold hover:bg-[#2560CC]">
               <span className="size-[9px] rounded-full bg-white" />
-              Start call in browser
+              Talk to the live agent
             </button>
-            <div className="rounded-[9px] border border-white/25 px-[18px] py-3 text-[15px] font-medium">Or dial (555) 010-0142</div>
+            <button onClick={app.startCall} className="cursor-pointer rounded-[9px] border border-white/25 px-[18px] py-3 text-[15px] font-medium hover:bg-white/8">
+              Play a sample call
+            </button>
           </div>
+          {createElement("elevenlabs-convai", { "agent-id": process.env.NEXT_PUBLIC_ELEVENLABS_AGENT_ID })}
+          <Script src="https://unpkg.com/@elevenlabs/convai-widget-embed" />
         </div>
         <div className={`${card} flex flex-col gap-3.5 rounded-[14px] p-[22px]`}>
           <div className="flex items-center justify-between">

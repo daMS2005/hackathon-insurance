@@ -1,6 +1,6 @@
 "use client";
 
-import { SignOutButton } from "@clerk/nextjs";
+import { useClerk } from "@clerk/nextjs";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
@@ -29,7 +29,8 @@ export type TaskId = "police" | "est" | "dmg";
 
 const initial = () => ({
   iScreen: "home" as "home" | "call" | "claim",
-  aScreen: "queue" as "queue" | "claim" | "policyholders" | "compliance" | "analytics",
+  aScreen: "queue" as "queue" | "claim" | "live" | "policyholders" | "compliance" | "analytics",
+  live: null as null | { id: string; number: string },
   tab: "overview" as Tab,
   invTask: "police" as TaskId,
   callStep: 0,
@@ -156,6 +157,7 @@ export default function ClaimPilot({ children }: { children: ReactNode }) {
   const { s, set, log, say } = app;
   const insured = !usePathname().startsWith("/adjuster");
   const router = useRouter();
+  const clerk = useClerk();
   // /insured?autoplay plays the whole story: call, claim, sample evidence, then the insurer's view.
   const auto = useRef(false);
   useEffect(() => {
@@ -202,7 +204,7 @@ export default function ClaimPilot({ children }: { children: ReactNode }) {
         { label: "Claims", on: s.iScreen !== "home", go: () => set({ iScreen: "claim" }) },
       ]
     : [
-        { label: "Claims queue", on: s.aScreen === "queue" || s.aScreen === "claim", go: () => set({ aScreen: "queue" }) },
+        { label: "Claims queue", on: s.aScreen === "queue" || s.aScreen === "claim" || s.aScreen === "live", go: () => set({ aScreen: "queue" }) },
         { label: "Policyholders", on: s.aScreen === "policyholders", go: () => set({ aScreen: "policyholders" }) },
         { label: "Compliance", on: s.aScreen === "compliance", go: () => set({ aScreen: "compliance" }) },
         { label: "Analytics", on: s.aScreen === "analytics", go: () => set({ aScreen: "analytics" }) },
@@ -234,9 +236,17 @@ export default function ClaimPilot({ children }: { children: ReactNode }) {
           >
             {dark ? "Light mode" : "Dark mode"}
           </button>
-          <SignOutButton redirectUrl="/login">
-            <button className="cursor-pointer hover:text-white" onClick={() => sessionStorage.removeItem("claimpilot-user")}>Sign out</button>
-          </SignOutButton>
+          <button
+            className="cursor-pointer hover:text-white"
+            onClick={async () => {
+              // Works for both demo accounts (sessionStorage) and Clerk accounts.
+              sessionStorage.removeItem("claimpilot-user");
+              await clerk.signOut().catch(() => {});
+              window.location.assign("/login");
+            }}
+          >
+            Sign out
+          </button>
           <button
             className="cursor-pointer rounded-md border border-white/18 px-2.5 py-[5px] hover:bg-white/8"
             onClick={() => {
