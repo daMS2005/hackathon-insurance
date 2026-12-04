@@ -186,6 +186,7 @@ function Claim({ app }: { app: App }) {
     ["Both vehicles and plates", "", "Received", "green"],
     ["Your statement", "", "Received", "green"],
     ["Other driver's insurance", "", "Received", "green"],
+    ["Dashcam footage", s.dashcam ? "" : "· optional", s.dashcam ? "Received" : "Optional", s.dashcam ? "green" : "grey"],
     ["Repair estimate", "", ...est],
     ["Police report", app.policeDone ? "" : "· we're requesting this for you", app.policeDone ? "Received" : "Requested", app.policeDone ? "green" : "amber"],
   ];
@@ -247,6 +248,28 @@ function Claim({ app }: { app: App }) {
               {s.estimate === "missing" ? "Upload repair estimate" : s.estimate === "uploading" ? "Uploading…" : "Estimate uploaded"}
             </span>
           </button>
+          <div className={`${card} flex flex-col gap-3 p-5`}>
+            <div className="text-[15px] font-semibold">Dashcam footage</div>
+            {s.dashcam ? (
+              <>
+                <video src={s.dashcam.url} controls muted playsInline className="w-full rounded-lg bg-black" />
+                <div className="text-[13px] text-muted">{s.dashcam.name} · sent to your adjuster</div>
+              </>
+            ) : (
+              <>
+                <div className="text-[13px]/[1.5] text-muted">
+                  If your car has a dashcam, send the clip from a minute before to a minute after the crash. Video shows what happened better than a description.
+                </div>
+                <div className="flex flex-wrap gap-2.5">
+                  <label className={btn}>
+                    Choose video
+                    <input type="file" accept="video/*" hidden onChange={(e) => e.target.files?.[0] && app.sendDashcam(e.target.files[0])} />
+                  </label>
+                  <button className={btn2} onClick={() => app.sendDashcam()}>Use sample clip</button>
+                </div>
+              </>
+            )}
+          </div>
           <div className={`${card} flex flex-col gap-2.5 p-5`}>
             <div className="text-[15px] font-semibold">Deadlines</div>
             <div className="text-sm/[1.5]">Submit your repair estimate by <b>Dec 17, 2026</b></div>

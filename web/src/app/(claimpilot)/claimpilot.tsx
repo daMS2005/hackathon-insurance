@@ -17,7 +17,7 @@ export const LINES = [
   {
     ai: true,
     text: "I'll help you open a claim. When it's safe to do so, please collect the following:",
-    items: ["Photos of the damaged areas.", "Photos of both vehicles and license plates.", "The other driver's insurance information.", "Witness contact information, if available."],
+    items: ["Photos of the damaged areas.", "Photos of both vehicles and license plates.", "The other driver's insurance information.", "Witness contact information, if available.", "Dashcam footage, if your car has a dashcam."],
   },
   { ai: true, text: "Your claim number is CLM-1042. I've prepared a secure link to upload everything. Is there anything else I can help with?" },
 ];
@@ -39,6 +39,7 @@ const initial = () => ({
   estTask: "open" as "open" | "done",
   damage: "open" as "open" | "done",
   approved: false,
+  dashcam: null as null | { name: string; url: string; sample: boolean },
   reason: "",
   draft: DRAFT,
   modal: null as null | "draft" | "settle",
@@ -129,6 +130,16 @@ function useClaimPilot() {
       say("Call ended. Your claim CLM-1042 is open.");
     },
     upload: () => s.estimate === "missing" && set({ estimate: "uploading", uploadPct: 0 }),
+    // The clip stays in this browser (object URL); the sample is a real public-domain dashcam clip.
+    sendDashcam: (file?: File) => {
+      const d = file
+        ? { name: file.name, url: URL.createObjectURL(file), sample: false }
+        : { name: "dashcam_footage.mp4", url: "/demo/dashcam-sample.mp4", sample: true };
+      set({ dashcam: d });
+      log("Alex Morgan", `Uploaded ${d.name}`);
+      log("ClaimPilot AI", "Dashcam clip added to evidence for adjuster review");
+      say("Dashcam footage sent to your adjuster.");
+    },
     runAnalysis: () => {
       if (s.analyzing) return;
       set({ analyzing: true });

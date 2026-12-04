@@ -297,7 +297,7 @@ function Stat({ label, value, note, noteClass }: { label: string; value: string 
 
 type Doc = {
   name: string; status: string; sColor: string; available: boolean; title: string; sub: string;
-  lines: [string, string][]; fields: [string, string, string][]; total?: string; note?: string; emptyText?: string;
+  lines: [string, string][]; fields: [string, string, string][]; total?: string; note?: string; emptyText?: string; video?: string;
 };
 
 function Evidence({ app }: { app: App }) {
@@ -346,6 +346,14 @@ function Evidence({ app }: { app: App }) {
       lines: [["Report no.", "NYPD-SIM-20431"], ["Date", "Dec 3, 2026"], ["Location", "Brooklyn, NY"], ["Injuries", "None"]],
       fields: app.policeDone ? [["Matches intake", "Yes", "p.1"]] : [], emptyText: "No police report yet. Approve the records request on the Investigation tab.",
     },
+    {
+      name: s.dashcam?.name ?? "dashcam_footage.mp4", status: s.dashcam ? "Review required" : "Not uploaded", sColor: s.dashcam ? "text-[#8A5A0B]" : "text-muted",
+      available: !!s.dashcam, title: "Dashcam footage", video: s.dashcam?.url, lines: [],
+      sub: s.dashcam?.sample ? "Uploaded by Alex Morgan · real clip, public domain via Wikimedia Commons" : "Uploaded by Alex Morgan",
+      fields: s.dashcam?.sample ? [["Duration", "0:15", ""], ["Camera clock", "Jan 23, 2025 08:36", "00:00"], ["View", "Front, city traffic", "00:00"]] : [],
+      note: s.dashcam?.sample ? "Camera clock reads Jan 23, 2025, not Dec 3, 2026. Dashcam clocks are often unset; confirm with the insured. Not a finding of fraud." : "",
+      emptyText: "No dashcam footage. Switch to the insured view to send a clip.",
+    },
   ];
   const doc = docs[s.docSel];
   return (
@@ -369,10 +377,11 @@ function Evidence({ app }: { app: App }) {
           <div className="flex flex-col gap-3.5 rounded-md border border-line bg-white p-6 shadow-[0_2px_8px_rgba(20,33,61,.06)]">
             <div className="flex justify-between gap-3">
               <div className="text-base font-semibold">{doc.title}</div>
-              <div className="font-mono text-[11px] font-medium text-faint">SYNTHETIC FIXTURE</div>
+              <div className="font-mono text-[11px] font-medium text-faint">{doc.video ? "VIDEO" : "SYNTHETIC FIXTURE"}</div>
             </div>
             <div className="text-[13px] text-muted">{doc.sub}</div>
             <div className="h-px bg-line2" />
+            {doc.video && <video key={doc.video} src={doc.video} controls muted playsInline className="w-full rounded-md bg-black" />}
             {doc.lines.map(([k, v]) => <div key={k} className="flex justify-between gap-4 text-sm"><span>{k}</span><span>{v}</span></div>)}
             {doc.total && (
               <div className="-mx-2 flex justify-between rounded px-2 py-1.5 text-[15px] font-semibold outline-2 outline-[#E8C25A] bg-[#FFF6D6]">
