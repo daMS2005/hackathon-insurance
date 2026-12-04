@@ -4,6 +4,7 @@ import { Show, SignIn, SignUp, useUser } from "@clerk/nextjs";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import BuyPolicy from "./buy-policy";
 
 // Clerk handles sign-in. After that, judges pick which synthetic persona to view the demo as.
 const PERSONAS = [
@@ -22,6 +23,7 @@ export default function Login() {
         <Link href="/" className="text-sm text-blue-700">← ClaimPilot</Link>
         <h1 className="mt-2 text-2xl font-semibold">Sign in</h1>
       </div>
+      <BuyPolicy />
       <p className="text-sm text-zinc-500">
         {user?.primaryEmailAddress ? `Signed in as ${user.primaryEmailAddress.emailAddress}. ` : "Judges: no account needed. "}Choose a demo view (synthetic data).
       </p>
