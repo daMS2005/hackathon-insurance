@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { btn, btn2, type Tone } from "./ui";
 
 // Scripted demo of CLM-1042, ported from the ClaimPilot desktop prototype.
@@ -153,6 +153,9 @@ export default function ClaimPilot({ children }: { children: ReactNode }) {
   const app = useClaimPilot();
   const { s, set, log, say } = app;
   const insured = !usePathname().startsWith("/adjuster");
+  // Set by /login's demo accounts; sessionStorage is browser-only, so the server renders no name.
+  const rawUser = useSyncExternalStore(() => () => {}, () => sessionStorage.getItem("claimpilot-user"), () => null);
+  const user = rawUser ? (JSON.parse(rawUser) as { name: string }) : null;
 
   function confirmModal() {
     if (s.modal === "draft") {
@@ -192,15 +195,21 @@ export default function ClaimPilot({ children }: { children: ReactNode }) {
             </Link>
           </div>
         </div>
-        <button
-          className="cursor-pointer rounded-md border border-white/18 px-2.5 py-[5px] hover:bg-white/8"
-          onClick={() => {
-            set(initial());
-            say("Demo reset.");
-          }}
-        >
-          Reset demo
-        </button>
+        <div className="flex items-center gap-3">
+          {user && <span>Signed in as <b className="font-medium text-white">{user.name}</b></span>}
+          <Link href="/login" className="hover:text-white" onClick={() => sessionStorage.removeItem("claimpilot-user")}>
+            Sign out
+          </Link>
+          <button
+            className="cursor-pointer rounded-md border border-white/18 px-2.5 py-[5px] hover:bg-white/8"
+            onClick={() => {
+              set(initial());
+              say("Demo reset.");
+            }}
+          >
+            Reset demo
+          </button>
+        </div>
       </div>
 
       <div className="flex min-h-0 flex-1">
