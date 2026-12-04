@@ -186,6 +186,7 @@ function Claim({ app }: { app: App }) {
     ["Both vehicles and plates", "", "Received", "green"],
     ["Your statement", "", "Received", "green"],
     ["Other driver's insurance", "", "Received", "green"],
+    ["Dashcam footage", s.dashcam ? "" : "· optional", s.dashcam ? "Received" : "Optional", s.dashcam ? "green" : "grey"],
     ["Repair estimate", "", ...est],
     ["Police report", app.policeDone ? "" : "· we're requesting this for you", app.policeDone ? "Received" : "Requested", app.policeDone ? "green" : "amber"],
   ];
@@ -231,10 +232,27 @@ function Claim({ app }: { app: App }) {
           ))}
         </div>
         <div className="flex flex-col gap-5">
-          <button
-            onClick={app.upload}
-            className="flex cursor-pointer flex-col gap-3 rounded-xl border-[1.5px] border-dashed border-[#B9C6E2] bg-white p-5 text-left hover:border-brand hover:bg-[#FBFCFF]"
-          >
+          <div className="flex flex-col gap-3 rounded-xl border border-[#E8C25A] bg-[#FFFBEB] p-5">
+            <div className="text-[15px] font-semibold">Demo kit for judges</div>
+            <div className="text-[13px]/[1.5] text-soft">
+              Download the sample files and upload them below yourself, or fill everything in one click.
+            </div>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-medium">
+              <a className={link} href="/demo/repair_estimate.pdf" download>repair_estimate.pdf</a>
+              <a className={link} href="/demo/dashcam-sample.mp4" download="dashcam_footage.mp4">dashcam_footage.mp4</a>
+              <button
+                className={`${btn} ml-auto`}
+                onClick={() => {
+                  app.upload();
+                  if (!s.dashcam) app.sendDashcam();
+                }}
+              >
+                Fill with sample data
+              </button>
+            </div>
+          </div>
+          <label className="flex cursor-pointer flex-col gap-3 rounded-xl border-[1.5px] border-dashed border-[#B9C6E2] bg-white p-5 text-left hover:border-brand hover:bg-[#FBFCFF]">
+            <input type="file" accept=".pdf,image/*" hidden disabled={s.estimate !== "missing"} onChange={(e) => e.target.files?.[0] && app.upload()} />
             <div className="text-[15px] font-semibold">Upload evidence</div>
             <div className="text-[13px]/[1.5] text-muted">Drag files here or browse. PDF, JPEG, PNG or WebP, up to 20 MB each.</div>
             {s.estimate === "uploading" && (
@@ -246,7 +264,29 @@ function Claim({ app }: { app: App }) {
             <span className="self-start rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white">
               {s.estimate === "missing" ? "Upload repair estimate" : s.estimate === "uploading" ? "Uploading…" : "Estimate uploaded"}
             </span>
-          </button>
+          </label>
+          <div className={`${card} flex flex-col gap-3 p-5`}>
+            <div className="text-[15px] font-semibold">Dashcam footage</div>
+            {s.dashcam ? (
+              <>
+                <video src={s.dashcam.url} controls muted playsInline className="w-full rounded-lg bg-black" />
+                <div className="text-[13px] text-muted">{s.dashcam.name} · sent to your adjuster</div>
+              </>
+            ) : (
+              <>
+                <div className="text-[13px]/[1.5] text-muted">
+                  If your car has a dashcam, send the clip from a minute before to a minute after the crash. Video shows what happened better than a description.
+                </div>
+                <div className="flex flex-wrap gap-2.5">
+                  <label className={btn}>
+                    Choose video
+                    <input type="file" accept="video/*" hidden onChange={(e) => e.target.files?.[0] && app.sendDashcam(e.target.files[0])} />
+                  </label>
+                  <button className={btn2} onClick={() => app.sendDashcam()}>Use sample clip</button>
+                </div>
+              </>
+            )}
+          </div>
           <div className={`${card} flex flex-col gap-2.5 p-5`}>
             <div className="text-[15px] font-semibold">Deadlines</div>
             <div className="text-sm/[1.5]">Submit your repair estimate by <b>Dec 17, 2026</b></div>
