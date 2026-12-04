@@ -1,5 +1,6 @@
 "use client";
 
+import { SignOutButton } from "@clerk/nextjs";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
@@ -209,9 +210,9 @@ export default function ClaimPilot({ children }: { children: ReactNode }) {
           >
             {dark ? "Light mode" : "Dark mode"}
           </button>
-          <Link href="/login" className="hover:text-white" onClick={() => sessionStorage.removeItem("claimpilot-user")}>
-            Sign out
-          </Link>
+          <SignOutButton redirectUrl="/login">
+            <button className="cursor-pointer hover:text-white" onClick={() => sessionStorage.removeItem("claimpilot-user")}>Sign out</button>
+          </SignOutButton>
           <button
             className="cursor-pointer rounded-md border border-white/18 px-2.5 py-[5px] hover:bg-white/8"
             onClick={() => {
