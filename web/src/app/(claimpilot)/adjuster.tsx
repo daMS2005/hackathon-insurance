@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useApp, type App, type Tab, type TaskId } from "./claimpilot";
 import EvidenceGallery from "./evidence";
+import { AdjusterReview } from "./review";
 import { btn, btn2, card, link, Pill, Row, Tag, type Tone } from "./ui";
 
 const API = process.env.NEXT_PUBLIC_API_URL;
@@ -181,6 +182,7 @@ function ClaimView({ app }: { app: App }) {
           ))}
         </div>
       </div>
+      <AdjusterReview />
       {s.tab === "overview" && <Overview app={app} />}
       {s.tab === "evidence" && (
         <>

@@ -68,3 +68,7 @@ app.include_router(voice_router)
 from evidence import router as evidence_router  # noqa: E402
 
 app.include_router(evidence_router)
+
+from review import router as review_router  # noqa: E402
+
+app.include_router(review_router)
