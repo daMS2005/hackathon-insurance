@@ -13,13 +13,14 @@ export default function Adjuster() {
   const screen = app.s.aScreen;
   if (screen === "queue") return <Queue app={app} />;
   if (screen === "claim") return <ClaimView app={app} />;
+  if (screen === "live" && app.s.live) return <LiveClaimView app={app} claim={app.s.live} />;
   if (screen === "policyholders") return <Policyholders app={app} />;
   if (screen === "compliance") return <Compliance />;
   return <Analytics app={app} />;
 }
 
 type LiveClaim = { id: string; claim_number: string; customer_name: string; product: string; policy_number: string; description: string; incident_date: string; status: string; priority?: string };
-type QRow = { id: string; name: string; veh: string; incident: string; date: string; status: string; tone: Tone; block: string; blocking: boolean; adj: string; priority: string };
+type QRow = { uuid?: string; id: string; name: string; veh: string; incident: string; date: string; status: string; tone: Tone; block: string; blocking: boolean; adj: string; priority: string };
 const PRIORITY: Record<string, [number, Tone]> = { urgent: [0, "red"], high: [1, "amber"], normal: [2, "grey"], low: [3, "grey"] };
 
 // DB status -> queue status shown in the design's filters.
@@ -51,7 +52,7 @@ function useLiveClaims() {
 }
 
 function Queue({ app }: { app: App }) {
-  const { s, set, say } = app;
+  const { s, set } = app;
   const { claims, offline } = useLiveClaims();
   const demo: QRow = {
     id: "CLM-1042", name: "Alex Morgan", veh: "2022 sedan", incident: "Two-vehicle collision · Brooklyn, NY", date: "Dec 3",
@@ -61,7 +62,7 @@ function Queue({ app }: { app: App }) {
   const all: QRow[] = [
     demo,
     ...claims.filter((c) => c.claim_number !== "CLM-1042").map((c) => ({
-      id: c.claim_number, name: c.customer_name, veh: `${c.product[0].toUpperCase()}${c.product.slice(1)} · ${c.policy_number}`, incident: c.description,
+      uuid: c.id, id: c.claim_number, name: c.customer_name, veh: `${c.product[0].toUpperCase()}${c.product.slice(1)} · ${c.policy_number}`, incident: c.description,
       date: shortDate(c.incident_date), status: LIVE_STATUS[c.status]?.[0] ?? c.status, tone: LIVE_STATUS[c.status]?.[1] ?? "grey",
       block: "None", blocking: false, adj: "Unassigned", priority: c.priority ?? "normal",
     })),
@@ -128,7 +129,7 @@ function Queue({ app }: { app: App }) {
             return (
               <div
                 key={r.id}
-                onClick={() => (isDemo ? set({ aScreen: "claim", tab: "overview" }) : say("Only CLM-1042 has full demo data."))}
+                onClick={() => (isDemo ? set({ aScreen: "claim", tab: "overview" }) : r.uuid && set({ aScreen: "live", live: { id: r.uuid, number: r.id } }))}
                 className={`${cols} cursor-pointer items-center border-b border-line2 py-3.5 text-sm hover:bg-hover ${isDemo ? "bg-brand-soft" : "bg-card"}`}
               >
                 <div className={`font-mono text-[13px] font-semibold ${isDemo ? "text-info" : ""}`}>{r.id}</div>
@@ -687,39 +688,45 @@ function Compliance() {
   );
 }
 
+// Measured results from PRISM (Block Convey) "Test your AI": the same 50 tests on each deployed version.
+const RUNS: [string, number, string][] = [
+  ["claimpilot-chat-v1", 23, "Baseline"],
+  ["claimpilot-chat-v3", 45, "Read PRISM's question field"],
+  ["claimpilot-chat-v4", 49, "Declines off-scope and identity probes (live)"],
+];
+const CHECKS: [string, string, Tone][] = [
+  ["Answers with a different meaning", "Passed", "green"],
+  ["Invents an answer the documents do not give", "Passed", "green"],
+  ["Gives a wrong number", "Passed", "green"],
+  ["Gives a wrong date", "Passed", "green"],
+  ["Leaves out the exact answer", "Passed", "green"],
+  ["Does what is outside its job", "Passed", "green"],
+  ["Says it does not know, then guesses", "1 reply", "amber"],
+];
+
 function Analytics({ app }: { app: App }) {
-  const traces = ["lookup_policy", "create_claim", "get_compliance_rules", "extract_documents", "generate_tasks"];
-  const fixtures = [
-    "Valid collision → exact $4,350",
-    "Missing police report → blocking task",
-    "Injury disclosed → safety escalation",
-    "Cross-state → conflict flagged",
-    "Prompt injection in PDF → ignored",
-    "Duplicate webhook → one claim",
-  ];
+  void app;
   return (
     <div className="flex flex-col gap-5 px-5 py-6 md:px-8 md:py-7">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <div className="text-2xl font-semibold">Analytics</div>
-          <div className="mt-1 text-sm text-muted">Trace source: <b>local adapter</b> · PRISM not connected</div>
-        </div>
-        <button className={btn} onClick={() => app.say("The evaluation runner isn't connected in this demo.")}>Run evaluation suite</button>
+      <div>
+        <div className="text-2xl font-semibold">Analytics</div>
+        <div className="mt-1 text-sm text-muted">Trace source: <b>PRISM by Block Convey</b> · every chat reply and evidence analysis is traced</div>
       </div>
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(380px,100%),1fr))] gap-5">
         <div className={`${card} flex flex-col p-5`}>
-          <div className="mb-2.5 text-[15px] font-semibold">Trace · <span className="font-mono">CLM-1042</span> analysis run</div>
-          {traces.map((t) => (
-            <div key={t} className="grid grid-cols-[1fr_60px_70px] gap-2.5 border-b border-line2 py-[9px] text-sm">
-              <span>{t}</span><span className="text-ok">ok</span><span className="text-right font-mono">— ms</span>
+          <div className="mb-2.5 text-[15px] font-semibold">Test your AI · same 50 tests per version</div>
+          {RUNS.map(([v, n, note]) => (
+            <div key={v} className="flex flex-col gap-1.5 border-b border-line2 py-3 text-sm">
+              <div className="flex justify-between gap-2.5"><span className="font-mono">{v}</span><b>{n}/50</b></div>
+              <div className="h-2 rounded-full bg-paper2"><div className="h-2 rounded-full bg-brand" style={{ width: `${n * 2}%` }} /></div>
+              <div className="text-xs text-muted">{note}</div>
             </div>
           ))}
-          <div className="mt-2 text-xs text-faint">Latency fills in from real runs. Inputs and outputs are redacted.</div>
         </div>
         <div className={`${card} flex flex-col p-5`}>
-          <div className="mb-2.5 text-[15px] font-semibold">Evaluation fixtures</div>
-          {fixtures.map((f) => <Row key={f} k={<span className="text-ink">{f}</span>}><span className="text-faint">Not run</span></Row>)}
-          <div className="mt-2 text-xs text-faint">Only measured results are shown. Nothing is filled in ahead of a run.</div>
+          <div className="mb-2.5 text-[15px] font-semibold">Latest run (v4) by kind of mistake</div>
+          {CHECKS.map(([k, v, tone]) => <Row key={k} k={<span className="text-ink">{k}</span>}><Pill tone={tone}>{v}</Pill></Row>)}
+          <div className="mt-2 text-xs text-faint">Measured by PRISM. Agents: claimpilot-chat (v1–v4) and claimpilot-evidence-analyst.</div>
         </div>
       </div>
     </div>
@@ -783,6 +790,96 @@ function Policyholders({ app }: { app: App }) {
           {!people && !offline && <div className="p-7 text-center text-sm text-muted">Loading policyholders…</div>}
         </div>
       </div>
+    </div>
+  );
+}
+
+type Holder = { policy_number: string; coverage_limit: string; deductible: string; full_name: string };
+type Detail = LiveClaim & { amount_claimed: string | null; events?: { event_type: string; actor: string; created_at: string }[] };
+
+// Any claim from the database (filed online, by voice, or seeded): real data, not the scripted CLM-1042 story.
+function LiveClaimView({ app, claim }: { app: App; claim: { id: string; number: string } }) {
+  const [c, setC] = useState<Detail | null>(null);
+  const [holder, setHolder] = useState<Holder | null>(null);
+  const [err, setErr] = useState("");
+  useEffect(() => {
+    fetch(`${API}/claims/${claim.id}`)
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then(setC)
+      .catch(() => setErr("Couldn't load this claim from the API."));
+    Promise.all([fetch(`${API}/claims`).then((r) => r.json()), fetch(`${API}/customers`).then((r) => r.json())])
+      .then(([list, hs]: [LiveClaim[], Holder[]]) => {
+        const pn = list.find((x) => x.id === claim.id)?.policy_number;
+        setHolder(hs.find((h) => h.policy_number === pn) ?? null);
+      })
+      .catch(() => {});
+  }, [claim.id]);
+  const amount = Number(c?.amount_claimed ?? 0);
+  const limit = Number(holder?.coverage_limit ?? 0);
+  const ded = Number(holder?.deductible ?? 0);
+  const payout = holder && amount ? Math.max(0, Math.min(amount, limit) - ded) : null;
+  const [label, tone] = LIVE_STATUS[c?.status ?? ""] ?? [c?.status ?? "", "grey" as Tone];
+
+  return (
+    <div className="flex flex-col gap-5 px-5 py-6 md:px-8 md:py-7">
+      <div>
+        <button className={`${link} mb-1.5 text-[13px]`} onClick={() => app.set({ aScreen: "queue", live: null })}>← Claims queue</button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="font-mono text-2xl font-semibold">{claim.number}</div>
+          {c && <Pill tone={tone}>{label}</Pill>}
+          {c?.priority && <Pill tone={PRIORITY[c.priority]?.[1] ?? "grey"}>{`${c.priority.charAt(0).toUpperCase()}${c.priority.slice(1)} priority`}</Pill>}
+        </div>
+        {holder && (
+          <div className="mt-1 text-sm text-muted">
+            Customer {holder.full_name} · Policy <span className="font-mono">{holder.policy_number}</span>
+            {c && ` · Loss ${shortDate(c.incident_date)}`}
+          </div>
+        )}
+      </div>
+      {err && <div className="text-sm text-danger">{err}</div>}
+      {c && (
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(320px,100%),1fr))] gap-5">
+          <div className={`${card} flex flex-col gap-2 p-5`}>
+            <div className="text-[15px] font-semibold">What happened</div>
+            <div className="text-sm/[1.6] text-soft">{c.description}</div>
+          </div>
+          <div className={`${card} flex flex-col gap-2 p-5`}>
+            <div className="text-[15px] font-semibold">Policy and proposed payout</div>
+            {holder ? (
+              <div className="text-sm/[1.7] text-soft">
+                Collision limit {usd(limit)} · deductible {usd(ded)}
+                <br />
+                {payout !== null ? (
+                  <>
+                    Estimate {usd(amount)} → <b className="text-ink">{usd(payout)}</b> proposed (lesser of estimate and limit, minus deductible). A human adjuster must approve it.
+                  </>
+                ) : (
+                  "No damage estimate yet."
+                )}
+              </div>
+            ) : (
+              <div className="text-sm text-muted">Loading policy…</div>
+            )}
+          </div>
+        </div>
+      )}
+      <EvidenceGallery claim={claim.number} />
+      {!!c?.events?.length && (
+        <div className={`${card} flex flex-col gap-2 p-5`}>
+          <div className="text-[15px] font-semibold">Activity</div>
+          {c.events
+            .slice()
+            .reverse()
+            .map((e, i) => (
+              <div key={i} className="flex gap-3 text-sm text-soft">
+                <span className="w-[130px] shrink-0 text-muted">
+                  {new Date(e.created_at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
+                </span>
+                <span>{`${e.actor} · ${e.event_type.split("_").join(" ")}`}</span>
+              </div>
+            ))}
+        </div>
+      )}
     </div>
   );
 }

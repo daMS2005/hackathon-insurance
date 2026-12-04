@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from "react";
 import { SAMPLES } from "../samples";
 import { card, Pill, type Tone } from "./ui";
 
-const URL_ = `${process.env.NEXT_PUBLIC_API_URL}/claims/CLM-1042/evidence`;
 type Analysis = {
   category?: string; title?: string; annotation?: string; error?: string;
   findings?: { text: string; where?: string }[]; red_flags?: string[];
@@ -21,7 +20,8 @@ const CONSISTENCY: Record<string, [string, Tone]> = {
 
 // Evidence for CLM-1042 from the API, with the AI analyst's reading of each file.
 // The insured sees what each file was sorted as; the adjuster sees the full analysis.
-export default function EvidenceGallery({ canUpload }: { canUpload?: boolean }) {
+export default function EvidenceGallery({ canUpload, claim = "CLM-1042" }: { canUpload?: boolean; claim?: string }) {
+  const URL_ = `${process.env.NEXT_PUBLIC_API_URL}/claims/${claim}/evidence`;
   const [items, setItems] = useState<Item[] | null>(null);
   const [status, setStatus] = useState("");
   const load = useCallback(
@@ -30,7 +30,7 @@ export default function EvidenceGallery({ canUpload }: { canUpload?: boolean }) 
         .then((r) => (r.ok ? r.json() : Promise.reject()))
         .then(setItems)
         .catch(() => setStatus("Couldn't load evidence from the API.")),
-    [],
+    [URL_],
   );
   useEffect(() => {
     load();
