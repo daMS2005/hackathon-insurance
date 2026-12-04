@@ -20,16 +20,15 @@ function Home({ app }: { app: App }) {
         ? "Nothing needed right now. Your adjuster is reviewing."
         : "Nothing needed right now. We're waiting on the police report.";
   return (
-    <div className="flex max-w-[1100px] flex-col gap-6 px-10 py-8">
+    <div className="flex max-w-[1100px] flex-col gap-6 px-5 py-6 md:px-10 md:py-8">
       <div>
         <div className="text-sm text-muted">Wednesday, December 3, 2026</div>
         <div className="mt-1 text-[28px]/[1.2] font-semibold">Good afternoon, Alex</div>
       </div>
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(340px,1fr))] gap-5">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(340px,100%),1fr))] gap-5">
         <div className="flex flex-col gap-[18px] rounded-[14px] bg-navy p-7 text-white">
-          <div className="font-mono text-xs font-semibold tracking-[.06em] text-[#9FB3DA]">REPORT AN ACCIDENT</div>
           <div className="text-[22px]/[1.3] font-semibold text-pretty">
-            Talk to our AI claims assistant. It checks that you&apos;re safe, opens your claim and tells you what to collect.
+            Had an accident? Our AI claims assistant checks you&apos;re safe, opens your claim and tells you what to collect.
           </div>
           <div className="text-sm/[1.5] text-[#C9D2E6]">If anyone is injured or in danger, call 911 first.</div>
           <div className="flex flex-wrap items-center gap-3">
@@ -58,7 +57,7 @@ function Home({ app }: { app: App }) {
         </div>
       </div>
       <div className="text-base font-semibold">Active claims</div>
-      <div className={`${card} grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] items-center gap-6 rounded-[14px] px-6 py-[22px]`}>
+      <div className={`${card} grid grid-cols-[repeat(auto-fit,minmax(min(240px,100%),1fr))] items-center gap-6 rounded-[14px] px-6 py-[22px]`}>
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center gap-2.5">
             <div className="font-mono text-[13px] font-semibold">CLM-1042</div>
@@ -97,7 +96,7 @@ function Call({ app }: { app: App }) {
   const done = s.callStep >= LINES.length;
   return (
     <div className="flex flex-1 flex-wrap content-start">
-      <div className="flex min-w-0 flex-[1_1_440px] flex-col gap-5 px-8 py-7">
+      <div className="flex min-w-0 flex-[1_1_440px] flex-col gap-5 px-5 py-6 md:px-8 md:py-7">
         <div className={`${card} flex flex-wrap items-center gap-5 rounded-[14px] px-6 py-5`}>
           <div className="grid size-14 place-items-center rounded-full bg-navy">
             <div className="flex items-center gap-[3px]">
@@ -119,7 +118,7 @@ function Call({ app }: { app: App }) {
             </button>
           </div>
         </div>
-        <div className="font-mono text-xs font-semibold tracking-[.06em] text-muted">LIVE TRANSCRIPT</div>
+        <div className="text-sm font-semibold text-muted">Transcript</div>
         <div className="flex flex-col gap-3.5">
           {LINES.slice(0, s.callStep).map((l, i) => (
             <div
@@ -192,7 +191,7 @@ function Claim({ app }: { app: App }) {
   ];
   const stage = s.approved ? 4 : app.ready ? 2 : 1;
   return (
-    <div className="flex max-w-[1160px] flex-col gap-5 px-9 py-7">
+    <div className="flex max-w-[1160px] flex-col gap-5 px-5 py-6 md:px-9 md:py-7">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="text-[13px] text-muted">Claims / <span className="font-mono">CLM-1042</span></div>
@@ -206,7 +205,7 @@ function Claim({ app }: { app: App }) {
           <b>Your settlement of $4,350.00 was approved.</b> Payment is simulated in this demo.
         </div>
       )}
-      <div className={`${card} grid grid-cols-5 overflow-hidden`}>
+      <div className={`${card} grid grid-cols-[repeat(5,minmax(110px,1fr))] overflow-x-auto`}>
         {["Reported", "Collecting evidence", "Adjuster review", "Decision", "Closed"].map((label, i) => {
           const past = i < stage || s.approved;
           const now = i === stage && !s.approved;
@@ -218,7 +217,7 @@ function Claim({ app }: { app: App }) {
           );
         })}
       </div>
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(360px,1fr))] gap-5">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(360px,100%),1fr))] gap-5">
         <div className={`${card} flex flex-col p-5`}>
           <div className="mb-2 flex items-center justify-between">
             <div className="text-base font-semibold">Evidence checklist</div>
@@ -236,8 +235,8 @@ function Claim({ app }: { app: App }) {
             onClick={app.upload}
             className="flex cursor-pointer flex-col gap-3 rounded-xl border-[1.5px] border-dashed border-brand-line bg-card p-5 text-left hover:border-brand hover:bg-hover"
           >
-            <div className="text-[15px] font-semibold">Upload evidence</div>
-            <div className="text-[13px]/[1.5] text-muted">Drag files here or browse. PDF, JPEG, PNG or WebP, up to 20 MB each.</div>
+            <div className="text-[15px] font-semibold">Repair estimate</div>
+            <div className="text-[13px]/[1.5] text-muted">Your adjuster needs the body shop&apos;s estimate to work out the payout.</div>
             {s.estimate === "uploading" && (
               <div className="flex w-full flex-col gap-1.5 rounded-lg bg-paper p-3">
                 <div className="flex justify-between text-[13px]"><span>repair_estimate.pdf</span><span className="text-muted">{s.uploadPct}%</span></div>

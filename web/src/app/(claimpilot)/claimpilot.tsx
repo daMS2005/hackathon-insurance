@@ -189,8 +189,8 @@ export default function ClaimPilot({ children }: { children: ReactNode }) {
     <div className={`cp flex min-h-screen flex-col bg-paper text-ink ${dark ? "dark" : ""}`}>
       <div className="flex flex-wrap items-center justify-between gap-4 bg-night px-5 py-2 text-[13px] text-[#C9D2E6]">
         <div className="flex items-center gap-2.5">
-          <span className="font-mono text-[11px] font-semibold tracking-[.06em] text-[#9FB3DA]">DEMO · SYNTHETIC DATA</span>
-          <span>Viewing as</span>
+          <span className="hidden font-semibold text-[#9FB3DA] sm:inline">Demo</span>
+          <span className="hidden sm:inline">Viewing as</span>
           <div className="flex rounded-[7px] bg-white/8 p-[3px]">
             <Link href="/insured" className={roleBtn(insured)}>Insured · Alex Morgan</Link>
             <Link href="/adjuster" className={roleBtn(!insured)} onClick={() => s.iScreen === "call" && set({ iScreen: "claim" })}>
@@ -224,9 +224,9 @@ export default function ClaimPilot({ children }: { children: ReactNode }) {
         </div>
       </div>
 
-      <div className="flex min-h-0 flex-1">
-        <aside className={`flex w-[220px] flex-none flex-col gap-1 px-3.5 py-[22px] ${insured ? "border-r border-line bg-paper2" : "bg-navy"}`}>
-          <div className="flex items-center gap-2.5 px-2 pb-[22px]">
+      <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+        <aside className={`flex flex-none items-center gap-1 overflow-x-auto px-3.5 py-3 md:w-[220px] md:flex-col md:items-stretch md:py-[22px] ${insured ? "border-r border-line bg-paper2" : "bg-navy"}`}>
+          <div className="mr-2 flex items-center gap-2.5 px-2 md:mr-0 md:pb-[22px]">
             <div className={`grid size-[26px] place-items-center rounded-[7px] font-mono text-[11px] font-semibold text-white ${insured ? "bg-brand" : "bg-[#2F6FE4]"}`}>CP</div>
             <div className={`text-[15px] font-semibold ${insured ? "" : "text-white"}`}>ClaimPilot</div>
           </div>
@@ -234,7 +234,7 @@ export default function ClaimPilot({ children }: { children: ReactNode }) {
             <button
               key={n.label}
               onClick={n.go}
-              className={`cursor-pointer rounded-[7px] px-2.5 py-[9px] text-left text-sm font-medium ${
+              className={`cursor-pointer rounded-[7px] px-2.5 py-[9px] text-left text-sm font-medium whitespace-nowrap ${
                 insured
                   ? n.on ? "bg-info-bg text-info" : "text-soft hover:bg-hover"
                   : n.on ? "bg-white/10 text-white" : "text-[#C9D2E6] hover:bg-white/14"
@@ -243,14 +243,14 @@ export default function ClaimPilot({ children }: { children: ReactNode }) {
               {n.label}
             </button>
           ))}
-          <div className="flex-1" />
+          <div className="hidden flex-1 md:block" />
           {insured ? (
-            <div className="flex items-center gap-2.5 px-2 pt-3">
+            <div className="hidden items-center gap-2.5 px-2 pt-3 md:flex">
               <div className="grid size-[30px] place-items-center rounded-full bg-info-bg text-xs font-semibold">AM</div>
               <div className="text-[13px] font-medium">Alex Morgan</div>
             </div>
           ) : (
-            <div className="px-2 pt-3 text-[13px] font-medium text-white">J. Rivera · Adjuster</div>
+            <div className="hidden px-2 pt-3 text-[13px] font-medium text-white md:block">J. Rivera · Adjuster</div>
           )}
         </aside>
 

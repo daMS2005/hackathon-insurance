@@ -146,3 +146,4 @@ body {
   --cp-hl: #3a3112;
   --cp-hl-line: #a8862a;
 }
+.cp :focus-visible { outline: 2px solid var(--cp-brand); outline-offset: 2px; }

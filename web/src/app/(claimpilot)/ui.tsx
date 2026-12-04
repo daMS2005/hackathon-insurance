@@ -22,7 +22,7 @@ export function Pill({ tone, children }: { tone: Tone; children: ReactNode }) {
 
 export function Tag({ tone, children }: { tone: Tone; children: ReactNode }) {
   return (
-    <span className={`h-fit rounded px-[7px] py-[3px] font-mono text-[11px] font-semibold tracking-[.06em] ${TONES[tone]}`}>
+    <span className={`h-fit rounded px-2 py-[3px] text-xs font-semibold whitespace-nowrap ${TONES[tone]}`}>
       {children}
     </span>
   );

@@ -37,18 +37,18 @@ export default function EvidenceGallery({ canUpload }: { canUpload?: boolean }) 
     <div className={`${card} flex flex-col gap-3.5 p-5`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="text-[15px] font-semibold">{canUpload ? "Your evidence" : "Evidence from the insured"}</div>
-          <div className="text-[13px] text-muted">Dashcam video, photos, documents and statements about the crash.</div>
+          <div className="text-[15px] font-semibold">{canUpload ? "Photos and dashcam video" : "Evidence from the insured"}</div>
+          <div className="text-[13px] text-muted">Anything that shows what happened: dashcam footage, photos of the damage, documents.</div>
         </div>
         {canUpload && (
           <label className="cursor-pointer rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover">
-            Upload evidence (photo, dashcam video, PDF)
+            Add photos or video
             <input type="file" multiple accept="image/*,video/*,audio/*,application/pdf" className="hidden" onChange={(e) => upload(e.target.files)} />
           </label>
         )}
       </div>
       {status && <div className="text-[13px] text-muted">{status}</div>}
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(220px,100%),1fr))] gap-3">
         {items?.map((it) => (
           <div key={it.id} className="flex flex-col gap-1.5 rounded-lg border border-line2 bg-paper2 p-2">
             {it.kind === "dashcam_video" || /\.(mp4|mov|webm)$/i.test(it.extracted?.filename ?? "") ? (
