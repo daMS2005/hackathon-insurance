@@ -29,7 +29,7 @@ export type TaskId = "police" | "est" | "dmg";
 
 const initial = () => ({
   iScreen: "home" as "home" | "call" | "claim",
-  aScreen: "queue" as "queue" | "claim" | "compliance" | "analytics",
+  aScreen: "queue" as "queue" | "claim" | "policyholders" | "compliance" | "analytics",
   tab: "overview" as Tab,
   invTask: "police" as TaskId,
   callStep: 0,
@@ -180,6 +180,7 @@ export default function ClaimPilot({ children }: { children: ReactNode }) {
       ]
     : [
         { label: "Claims queue", on: s.aScreen === "queue" || s.aScreen === "claim", go: () => set({ aScreen: "queue" }) },
+        { label: "Policyholders", on: s.aScreen === "policyholders", go: () => set({ aScreen: "policyholders" }) },
         { label: "Compliance", on: s.aScreen === "compliance", go: () => set({ aScreen: "compliance" }) },
         { label: "Analytics", on: s.aScreen === "analytics", go: () => set({ aScreen: "analytics" }) },
       ];

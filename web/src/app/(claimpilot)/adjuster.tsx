@@ -13,12 +13,14 @@ export default function Adjuster() {
   const screen = app.s.aScreen;
   if (screen === "queue") return <Queue app={app} />;
   if (screen === "claim") return <ClaimView app={app} />;
+  if (screen === "policyholders") return <Policyholders app={app} />;
   if (screen === "compliance") return <Compliance />;
   return <Analytics app={app} />;
 }
 
-type LiveClaim = { id: string; claim_number: string; customer_name: string; product: string; policy_number: string; description: string; incident_date: string; status: string };
-type QRow = { id: string; name: string; veh: string; incident: string; date: string; status: string; tone: Tone; block: string; blocking: boolean; adj: string };
+type LiveClaim = { id: string; claim_number: string; customer_name: string; product: string; policy_number: string; description: string; incident_date: string; status: string; priority?: string };
+type QRow = { id: string; name: string; veh: string; incident: string; date: string; status: string; tone: Tone; block: string; blocking: boolean; adj: string; priority: string };
+const PRIORITY: Record<string, [number, Tone]> = { urgent: [0, "red"], high: [1, "amber"], normal: [2, "grey"], low: [3, "grey"] };
 
 // DB status -> queue status shown in the design's filters.
 const LIVE_STATUS: Record<string, [string, Tone]> = {
@@ -53,7 +55,7 @@ function Queue({ app }: { app: App }) {
   const { claims, offline } = useLiveClaims();
   const demo: QRow = {
     id: "CLM-1042", name: "Alex Morgan", veh: "2022 sedan", incident: "Two-vehicle collision · Brooklyn, NY", date: "Dec 3",
-    status: app.status, tone: app.statusTone, adj: "J. Rivera", blocking: !app.ready && !s.approved,
+    status: app.status, tone: app.statusTone, adj: "J. Rivera", priority: claims.find((c) => c.claim_number === "CLM-1042")?.priority ?? "normal", blocking: !app.ready && !s.approved,
     block: s.approved || app.ready ? "None" : app.blocking.map((t) => (t.id === "police" ? "Police report missing" : "Repair estimate unverified")).join(" · "),
   };
   const all: QRow[] = [
@@ -61,18 +63,21 @@ function Queue({ app }: { app: App }) {
     ...claims.filter((c) => c.claim_number !== "CLM-1042").map((c) => ({
       id: c.claim_number, name: c.customer_name, veh: `${c.product[0].toUpperCase()}${c.product.slice(1)} · ${c.policy_number}`, incident: c.description,
       date: shortDate(c.incident_date), status: LIVE_STATUS[c.status]?.[0] ?? c.status, tone: LIVE_STATUS[c.status]?.[1] ?? "grey",
-      block: "None", blocking: false, adj: "Unassigned",
+      block: "None", blocking: false, adj: "Unassigned", priority: c.priority ?? "normal",
     })),
   ];
   const q = s.q.trim().toLowerCase();
-  const rows = all.filter((r) => (s.filter === "All" || r.status === s.filter) && (!q || (r.id + r.name + r.incident).toLowerCase().includes(q)));
+  const rank = (r: QRow) => PRIORITY[r.priority]?.[0] ?? 2;
+  const rows = all
+    .filter((r) => (s.filter === "All" || r.status === s.filter) && (!q || (r.id + r.name + r.incident).toLowerCase().includes(q)))
+    .sort((a, b) => rank(a) - rank(b));
   const stats = [
     ["Open claims", all.filter((r) => r.status !== "Approved" && r.status !== "Denied").length],
     ["Awaiting evidence", all.filter((r) => r.status === "Awaiting evidence").length],
     ["Ready for review", all.filter((r) => r.status === "Ready for review").length],
     ["Blocked claims", all.filter((r) => r.blocking).length],
   ] as const;
-  const cols = "grid grid-cols-[110px_1.3fr_1.4fr_90px_160px_1.3fr_100px] gap-3 px-[18px]";
+  const cols = "grid grid-cols-[110px_80px_1.3fr_1.4fr_90px_160px_1.3fr_100px] gap-3 px-[18px]";
 
   return (
     <div className="flex flex-col gap-5 px-5 py-6 md:px-8 md:py-7">
@@ -114,9 +119,9 @@ function Queue({ app }: { app: App }) {
         </div>
       </div>
       <div className={`${card} overflow-auto`}>
-        <div className="min-w-[940px]">
+        <div className="min-w-[1030px]">
           <div className={`${cols} border-b border-line bg-paper2 py-[11px] text-xs font-medium text-muted`}>
-            <div>Claim</div><div>Customer · policy</div><div>Incident</div><div>Loss date</div><div>Status</div><div>Blocking issue</div><div>Adjuster</div>
+            <div>Claim</div><div>Priority</div><div>Customer · policy</div><div>Incident</div><div>Loss date</div><div>Status</div><div>Blocking issue</div><div>Adjuster</div>
           </div>
           {rows.map((r) => {
             const isDemo = r.id === "CLM-1042";
@@ -127,6 +132,7 @@ function Queue({ app }: { app: App }) {
                 className={`${cols} cursor-pointer items-center border-b border-line2 py-3.5 text-sm hover:bg-hover ${isDemo ? "bg-brand-soft" : "bg-card"}`}
               >
                 <div className={`font-mono text-[13px] font-semibold ${isDemo ? "text-info" : ""}`}>{r.id}</div>
+                <div><Pill tone={PRIORITY[r.priority]?.[1] ?? "grey"}>{r.priority.charAt(0).toUpperCase() + r.priority.slice(1)}</Pill></div>
                 <div><div className="font-medium">{r.name}</div><div className="text-xs text-muted">{r.veh}</div></div>
                 <div className="line-clamp-2">{r.incident}</div>
                 <div>{r.date}</div>
@@ -714,6 +720,67 @@ function Analytics({ app }: { app: App }) {
           <div className="mb-2.5 text-[15px] font-semibold">Evaluation fixtures</div>
           {fixtures.map((f) => <Row key={f} k={<span className="text-ink">{f}</span>}><span className="text-faint">Not run</span></Row>)}
           <div className="mt-2 text-xs text-faint">Only measured results are shown. Nothing is filled in ahead of a run.</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+type Customer = {
+  id: string; full_name: string; email: string; policy_number: string | null; coverage_limit: number | null; deductible: number | null;
+  premium: number | null; starts_on: string | null; ends_on: string | null; status: string | null; claims: number;
+};
+const usd = (n: number | null) => (n == null ? "—" : `$${n.toLocaleString("en-US")}`);
+
+// Everyone holding an auto policy, including people who just signed up and bought one on /login.
+function Policyholders({ app }: { app: App }) {
+  const [people, setPeople] = useState<Customer[] | null>(null);
+  const [offline, setOffline] = useState(false);
+  useEffect(() => {
+    const load = () =>
+      fetch(`${API}/customers`)
+        .then((r) => (r.ok ? r.json() : Promise.reject()))
+        .then((c) => (setPeople(c), setOffline(false)))
+        .catch(() => setOffline(true));
+    load();
+    const t = setInterval(load, 10000);
+    return () => clearInterval(t);
+  }, []);
+  const cols = "grid grid-cols-[1.3fr_1.5fr_140px_150px_100px_190px_70px] gap-3 px-[18px]";
+  return (
+    <div className="flex flex-col gap-5 px-5 py-6 md:px-8 md:py-7">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div className="text-2xl font-semibold">Policyholders</div>
+          <div className="mt-1 text-sm text-muted">Everyone with an auto policy. Select a person to see their claims.</div>
+        </div>
+        <div className={`flex items-center gap-2 text-[13px] ${offline ? "text-danger" : "text-ok"}`}>
+          <span className={`size-2 rounded-full ${offline ? "bg-danger" : "bg-ok-solid"}`} />
+          {offline ? "API not reachable" : "Live updates on"}
+        </div>
+      </div>
+      <div className={`${card} overflow-auto`}>
+        <div className="min-w-[980px]">
+          <div className={`${cols} border-b border-line bg-paper2 py-[11px] text-xs font-medium text-muted`}>
+            <div>Name</div><div>Email</div><div>Policy</div><div>Limit / deductible</div><div>Premium</div><div>Policy dates</div><div>Claims</div>
+          </div>
+          {people?.map((c) => (
+            <button
+              key={c.id}
+              onClick={() => app.set({ aScreen: "queue", filter: "All", q: c.full_name })}
+              className={`${cols} w-full cursor-pointer items-center border-b border-line2 py-3.5 text-left text-sm hover:bg-hover`}
+            >
+              <div className="font-medium">{c.full_name}</div>
+              <div className="truncate text-muted">{c.email}</div>
+              <div className="font-mono text-[13px]">{c.policy_number ?? "—"}</div>
+              <div>{usd(c.coverage_limit)} / {usd(c.deductible)}</div>
+              <div>{usd(c.premium)}</div>
+              <div className="text-muted">{c.starts_on ? `${shortDate(c.starts_on)} – ${shortDate(c.ends_on ?? c.starts_on)}` : "—"}</div>
+              <div>{c.claims}</div>
+            </button>
+          ))}
+          {people?.length === 0 && <div className="p-7 text-center text-sm text-muted">No policyholders yet.</div>}
+          {!people && !offline && <div className="p-7 text-center text-sm text-muted">Loading policyholders…</div>}
         </div>
       </div>
     </div>
