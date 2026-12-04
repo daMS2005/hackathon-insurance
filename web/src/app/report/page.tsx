@@ -15,7 +15,7 @@ export default function Report() {
   const { user } = useUser();
   const [holders, setHolders] = useState<Holder[]>([]);
   const [policy, setPolicy] = useState("");
-  const [f, setF] = useState({ incident_date: new Date().toISOString().slice(0, 10), location: "", description: "", amount_claimed: "", injuries: false, police_attended: false });
+  const [f, setF] = useState({ incident_date: "2026-12-03", location: "", description: "", amount_claimed: "", injuries: false, police_attended: false });
   const [claim, setClaim] = useState<{ claim_number: string; priority: string } | null>(null);
   const [docs, setDocs] = useState<Doc[]>([]);
   const [busy, setBusy] = useState("");
