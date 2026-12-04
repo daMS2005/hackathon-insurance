@@ -8,8 +8,25 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-plex-sans, var(--font-geist-sans));
+  --font-mono: var(--font-plex-mono, var(--font-geist-mono));
+  /* ClaimPilot (/insured, /adjuster) palette */
+  --color-ink: #14213d;
+  --color-night: #0b1427;
+  --color-soft: #3a4560;
+  --color-muted: #5b6478;
+  --color-faint: #8a90a0;
+  --color-line: #e3e1da;
+  --color-line2: #eeece6;
+  --color-input: #d5d2c8;
+  --color-paper: #f7f6f2;
+  --color-paper2: #fbfaf7;
+  --color-brand: #1f5fd1;
+  --color-brand-hover: #1a51b5;
+  --color-brand-soft: #f4f7fd;
+  --color-hover: #eef2fa;
+  --color-danger: #b42318;
+  --color-ok: #1e6b45;
 }
 
 @media (prefers-color-scheme: dark) {
