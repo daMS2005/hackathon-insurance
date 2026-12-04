@@ -59,7 +59,7 @@ def drafts(conn, claim: dict) -> list[tuple[str, dict]]:
                 "Payment is simulated in this demo.",
     })]
 
-    rules = tavily("New York DFS Regulation 64 11 NYCRR 216 auto claim acknowledgment and settlement deadlines")
+    rules = tavily("New York Regulation 64 section 216.6 standards for prompt settlement of first-party physical damage claims automobile")
     out.append(("compliance", {
         "title": "NY claim-handling deadlines (Regulation 64)",
         "text": "Candidate rules found on official NY sources. They are research, not reviewed law, until you approve them."
