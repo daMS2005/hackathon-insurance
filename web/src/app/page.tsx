@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import Script from "next/script";
 import CallButton from "./call-button";
+import DemoMode from "./demo-mode";
 
 export default function Home() {
   return (
@@ -22,7 +23,8 @@ export default function Home() {
         <p className="mt-6 max-w-xl text-lg text-slate-300">
           Report an accident by voice, send any evidence, and ClaimPilot sorts, reads and checks it for your insurer.
         </p>
-        <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+        <div className="mt-10"><DemoMode /></div>
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row">
           <a href="/login" className="rounded-xl bg-white px-6 py-3 font-medium text-slate-950 hover:bg-slate-200">Log in</a>
           <CallButton />
         </div>
