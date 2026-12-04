@@ -31,38 +31,53 @@ const STEPS = [
     action: { label: "Start the call", onClick: startCall },
   },
   {
-    title: "2 · See the claim land with the insurer",
+    title: "2 · Watch it land in the insurer's queue",
     body: (
       <>
-        <p>Open the login in a new tab and pick <b>Adjuster demo</b>. Your call's claim appears at the top of the queue within about 10 seconds, with no manual entry.</p>
+        <p>Open the login and pick <b>Adjuster demo</b>. Your call's claim appears in the live queue within about 10 seconds. Claims are sorted by <b>priority</b>, so urgent ones like an injury come first, and blocking issues such as a missing police report are flagged.</p>
         <Creds who="Adjuster" />
       </>
     ),
-    action: { label: "Open adjuster login", href: "/login" },
+    action: { label: "Open login", href: "/login" },
   },
   {
-    title: "3 · Send any evidence as the policyholder",
+    title: "3 · Become a customer: buy a policy (mock)",
+    body: (
+      <p>On the login page click <b>Create an account</b> (Clerk). Then choose an auto plan (Basic, Standard or Premium, each with its own coverage limit and deductible) and press <b>Buy (mock)</b>. No payment is taken. You get a policy number, and you appear on the adjuster's <b>Policyholders</b> screen.</p>
+    ),
+    action: { label: "Open login", href: "/login" },
+  },
+  {
+    title: "4 · Send any evidence as the policyholder",
     body: (
       <>
-        <p>Switch to <b>Policyholder demo</b> (top bar or login), open claim <b>CLM-1042</b> and upload anything: a photo, dashcam video, PDF or voice note. Use the demo kit's sample files if you have none. The AI sorts and reads each file and tells you what it was sorted as.</p>
+        <p>Pick <b>Policyholder demo</b>, open claim <b>CLM-1042</b> and upload anything: a photo, dashcam video, PDF or voice note. You can use the demo kit's sample files. The AI sorts and reads each file and tells you what it is.</p>
         <Creds who="Policyholder" />
       </>
     ),
-    action: { label: "Open policyholder login", href: "/login" },
+    action: { label: "Open login", href: "/login" },
   },
   {
-    title: "4 · Review AI-annotated evidence as the adjuster",
+    title: "5 · AI-annotated evidence for the adjuster",
     body: (
-      <p>As the adjuster, open <b>CLM-1042 → Evidence</b>. Files are grouped by type with the dashcam playing, a one-line annotation, findings with timestamps, a consistency badge and red flags, for example a dashcam clock reading <b>2024-09-14</b> on a <b>2026-12-03</b> crash. These are AI findings, not verified facts. A human decides.</p>
+      <p>As the adjuster, open <b>CLM-1042 → Evidence</b>. Files are grouped by type with the dashcam playing. Each has an annotation, findings with timestamps, a consistency badge and red flags, for example a dashcam clock reading <b>2024-09-14</b> on a <b>2026-12-03</b> crash. These are AI findings, not verified facts.</p>
     ),
   },
   {
-    title: "5 · Proven reliability",
+    title: "6 · AI suggests, a human approves",
     body: (
-      <ul className="list-disc space-y-1 pl-5">
-        <li><b>PRISM</b> (Block Convey) traced every reply and ran the same 50 tests on each version: <b>23 → 45 → 49 of 50</b>.</li>
-        <li>The evidence analyst is traced as a second agent.</li>
-        <li><b>Merget</b> merged parallel agents' pull requests through one queue.</li>
+      <p>On CLM-1042, ClaimPilot drafts next steps, NY rule citations (researched with <b>Tavily</b>) and a payout proposal ($4,850 − $500 = <b>$4,350</b>). The adjuster edits and approves; the policyholder only ever sees approved items. Nothing is paid or denied automatically.</p>
+    ),
+  },
+  {
+    title: "7 · Proven reliability and how it's built",
+    body: (
+      <ul className="list-disc space-y-1 pl-5 text-sm">
+        <li><b>PRISM</b> (Block Convey) traces every reply and ran the same 50 tests per version: <b>23 → 45 → 49 of 50</b>. The evidence analyst is traced as a second agent.</li>
+        <li><b>Block Convey</b> research model powers the claims chat, with an OpenAI fallback.</li>
+        <li><b>ElevenLabs</b> runs the voice agent, and Scribe transcribes voice evidence.</li>
+        <li><b>Clerk</b> handles accounts; <b>Tavily</b> sources the NY rules.</li>
+        <li><b>Merget</b> merged 20+ pull requests from parallel AI agents through one queue.</li>
         <li>All people, policies and claims are fictional.</li>
       </ul>
     ),
@@ -80,7 +95,7 @@ export default function DemoMode() {
     <>
       <button onClick={() => setStep(0)}
         className="rounded-xl bg-blue-600 px-6 py-3 font-medium text-white shadow-lg shadow-blue-600/30 ring-2 ring-blue-400/60 hover:bg-blue-500">
-        ▶ Judges: start demo mode
+        ▶ Judge mode: walk me through everything
       </button>
       {s && step !== null && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/70 p-4 backdrop-blur-sm" onClick={() => setStep(null)}>
@@ -88,7 +103,7 @@ export default function DemoMode() {
             <div className="mb-4 flex gap-1">
               {STEPS.map((_, i) => <span key={i} className={`h-1 flex-1 rounded ${i <= step ? "bg-blue-500" : "bg-white/15"}`} />)}
             </div>
-            <p className="text-xs uppercase tracking-wide text-blue-300">Demo mode · step {step + 1} of {STEPS.length}</p>
+            <p className="text-xs uppercase tracking-wide text-blue-300">Judge mode · step {step + 1} of {STEPS.length}</p>
             <h2 className="mt-1 text-xl font-semibold">{s.title}</h2>
             <div className="mt-3 space-y-2 text-slate-200">{s.body}</div>
             <div className="mt-6 flex items-center justify-between gap-3">
