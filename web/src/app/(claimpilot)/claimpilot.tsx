@@ -2,8 +2,8 @@
 
 import { SignOutButton } from "@clerk/nextjs";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { btn, btn2, type Tone } from "./ui";
 
 // Scripted demo of CLM-1042, ported from the ClaimPilot desktop prototype.
@@ -155,6 +155,29 @@ export default function ClaimPilot({ children }: { children: ReactNode }) {
   const app = useClaimPilot();
   const { s, set, log, say } = app;
   const insured = !usePathname().startsWith("/adjuster");
+  const router = useRouter();
+  // /insured?autoplay plays the whole story: call, claim, sample evidence, then the insurer's view.
+  const auto = useRef(false);
+  useEffect(() => {
+    if (!location.search.includes("autoplay")) return;
+    auto.current = true;
+    app.startCall();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!auto.current) return;
+    const later = (f: () => void, ms: number) => {
+      const t = setTimeout(f, ms);
+      return () => clearTimeout(t);
+    };
+    if (s.iScreen === "call" && s.callStep >= LINES.length) return later(app.endCall, 2500);
+    if (s.iScreen === "claim" && s.estimate === "missing") return later(app.upload, 2500);
+    if (s.estimate === "review")
+      return later(() => {
+        auto.current = false;
+        set({ aScreen: "claim", tab: "evidence", docSel: 0 });
+        router.push("/adjuster");
+      }, 3000);
+  }, [s.iScreen, s.callStep, s.estimate]); // eslint-disable-line react-hooks/exhaustive-deps
   // Set by /login's demo accounts; sessionStorage is browser-only, so the server renders no name.
   const rawUser = useSyncExternalStore(() => () => {}, () => sessionStorage.getItem("claimpilot-user"), () => null);
   const user = rawUser ? (JSON.parse(rawUser) as { name: string }) : null;
