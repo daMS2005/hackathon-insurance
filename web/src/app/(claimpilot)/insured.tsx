@@ -2,6 +2,7 @@
 
 import { LINES, useApp, type App } from "./claimpilot";
 import EvidenceGallery from "./evidence";
+import { InsuredUpdates } from "./review";
 import { btn, btn2, card, link, Pill, type Tone } from "./ui";
 
 export default function Insured() {
@@ -200,6 +201,7 @@ function Claim({ app }: { app: App }) {
         </div>
         <Pill tone={app.statusTone}>{app.status}</Pill>
       </div>
+      <InsuredUpdates />
       {s.approved && (
         <div className="rounded-xl border border-ok-line bg-ok-bg px-5 py-4 text-[15px]/[1.5] text-ok-strong">
           <b>Your settlement of $4,350.00 was approved.</b> Payment is simulated in this demo.
