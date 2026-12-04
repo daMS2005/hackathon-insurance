@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useApp, type App, type Tab, type TaskId } from "./claimpilot";
+import EvidenceGallery from "./evidence";
 import { btn, btn2, card, link, Pill, Row, Tag, type Tone } from "./ui";
 
 const API = process.env.NEXT_PUBLIC_API_URL;
@@ -56,7 +57,7 @@ function Queue({ app }: { app: App }) {
   };
   const all: QRow[] = [
     demo,
-    ...claims.map((c) => ({
+    ...claims.filter((c) => c.claim_number !== "CLM-1042").map((c) => ({
       id: c.claim_number, name: c.customer_name, veh: `${c.product[0].toUpperCase()}${c.product.slice(1)} · ${c.policy_number}`, incident: c.description,
       date: shortDate(c.incident_date), status: LIVE_STATUS[c.status]?.[0] ?? c.status, tone: LIVE_STATUS[c.status]?.[1] ?? "grey",
       block: "None", blocking: false, adj: "Unassigned",
@@ -73,19 +74,19 @@ function Queue({ app }: { app: App }) {
   const cols = "grid grid-cols-[110px_1.3fr_1.4fr_90px_160px_1.3fr_100px] gap-3 px-[18px]";
 
   return (
-    <div className="flex flex-col gap-5 px-8 py-7">
+    <div className="flex flex-col gap-5 px-5 py-6 md:px-8 md:py-7">
       <div className="flex items-center justify-between">
         <div className="text-2xl font-semibold">Claims queue</div>
         <div className={`flex items-center gap-2 text-[13px] ${offline ? "text-danger" : "text-ok"}`}>
-          <span className={`size-2 rounded-full ${offline ? "bg-danger" : "bg-[#1E7B4F]"}`} />
+          <span className={`size-2 rounded-full ${offline ? "bg-danger" : "bg-ok-solid"}`} />
           {offline ? "API not reachable · showing demo claim only" : "Live updates on"}
         </div>
       </div>
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3.5">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(180px,100%),1fr))] gap-3.5">
         {stats.map(([label, n], i) => {
           const urgent = i === 3 && n > 0;
           return (
-            <div key={label} className={`rounded-xl border bg-white px-[18px] py-4 ${urgent ? "border-[#F2C9C4]" : "border-line"}`}>
+            <div key={label} className={`rounded-xl border bg-card px-[18px] py-4 ${urgent ? "border-danger-line" : "border-line"}`}>
               <div className={`text-[13px] ${urgent ? "text-danger" : "text-muted"}`}>{label}</div>
               <div className={`mt-1 text-[28px] font-semibold ${urgent ? "text-danger" : ""}`}>{n}</div>
             </div>
@@ -97,14 +98,14 @@ function Queue({ app }: { app: App }) {
           value={s.q}
           onChange={(e) => set({ q: e.target.value })}
           placeholder="Search by claim, customer or incident"
-          className="min-w-[240px] flex-1 rounded-lg border border-input bg-white px-3.5 py-2.5 text-sm outline-none focus:border-brand"
+          className="min-w-[240px] flex-1 rounded-lg border border-input bg-card px-3.5 py-2.5 text-sm outline-none focus:border-brand"
         />
         <div className="flex flex-wrap gap-1.5">
           {["All", "Investigating", "Awaiting evidence", "Ready for review", "Approved"].map((f) => (
             <button
               key={f}
               onClick={() => set({ filter: f })}
-              className={`cursor-pointer rounded-full border px-3 py-2 text-[13px] font-medium ${s.filter === f ? "border-ink bg-ink text-white" : "border-input bg-white"}`}
+              className={`cursor-pointer rounded-full border px-3 py-2 text-[13px] font-medium ${s.filter === f ? "border-navy bg-navy text-white" : "border-input bg-card"}`}
             >
               {f}
             </button>
@@ -122,9 +123,9 @@ function Queue({ app }: { app: App }) {
               <div
                 key={r.id}
                 onClick={() => (isDemo ? set({ aScreen: "claim", tab: "overview" }) : say("Only CLM-1042 has full demo data."))}
-                className={`${cols} cursor-pointer items-center border-b border-line2 py-3.5 text-sm hover:bg-hover ${isDemo ? "bg-brand-soft" : "bg-white"}`}
+                className={`${cols} cursor-pointer items-center border-b border-line2 py-3.5 text-sm hover:bg-hover ${isDemo ? "bg-brand-soft" : "bg-card"}`}
               >
-                <div className={`font-mono text-[13px] font-semibold ${isDemo ? "text-[#1A4FB0]" : ""}`}>{r.id}</div>
+                <div className={`font-mono text-[13px] font-semibold ${isDemo ? "text-info" : ""}`}>{r.id}</div>
                 <div><div className="font-medium">{r.name}</div><div className="text-xs text-muted">{r.veh}</div></div>
                 <div className="line-clamp-2">{r.incident}</div>
                 <div>{r.date}</div>
@@ -147,14 +148,13 @@ function ClaimView({ app }: { app: App }) {
   const { s, set } = app;
   return (
     <>
-      <div className="flex flex-col gap-3.5 border-b border-line bg-white px-8 pt-[22px]">
+      <div className="flex flex-col gap-3.5 border-b border-line bg-card px-5 pt-[22px] md:px-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <button className={`${link} mb-1.5 text-[13px]`} onClick={() => set({ aScreen: "queue" })}>← Claims queue</button>
             <div className="flex flex-wrap items-center gap-2.5">
               <div className="font-mono text-[22px] font-semibold">CLM-1042</div>
               <Pill tone={app.statusTone}>{app.status}</Pill>
-              <Pill tone="grey">Synthetic case</Pill>
             </div>
             <div className="mt-2 flex flex-wrap gap-[22px] text-sm text-soft">
               {[["Customer", "Alex Morgan"], ["Vehicle", "2022 sedan"], ["Loss", "Dec 3, 2026"], ["Jurisdiction", "NY"]].map(([k, v]) => (
@@ -182,11 +182,16 @@ function ClaimView({ app }: { app: App }) {
         </div>
       </div>
       {s.tab === "overview" && <Overview app={app} />}
-      {s.tab === "evidence" && <Evidence app={app} />}
+      {s.tab === "evidence" && (
+        <>
+          <div className="px-5 pt-6 md:px-8"><EvidenceGallery /></div>
+          <Evidence app={app} />
+        </>
+      )}
       {s.tab === "investigation" && <Investigation app={app} />}
       {s.tab === "settlement" && <Settlement app={app} />}
       {s.tab === "activity" && (
-        <div className="max-w-[860px] px-8 py-6">
+        <div className="max-w-[860px] px-5 py-6 md:px-8">
           <div className={`${card} px-5 py-2`}>
             {s.events.map((e, i) => (
               <div key={i} className="grid grid-cols-[64px_150px_minmax(0,1fr)] gap-3.5 border-b border-line2 py-3 text-sm/[1.45]">
@@ -210,7 +215,7 @@ function TaskList({ app, big }: { app: App; big?: boolean }) {
       <button
         key={t.id}
         onClick={() => open(t.id)}
-        className={`flex cursor-pointer flex-col gap-1.5 rounded-[10px] border-[1.5px] bg-white p-3.5 text-left hover:border-[#9DB6E8] ${s.invTask === t.id ? "border-brand" : "border-line"}`}
+        className={`flex cursor-pointer flex-col gap-1.5 rounded-[10px] border-[1.5px] bg-card p-3.5 text-left hover:border-brand-line ${s.invTask === t.id ? "border-brand" : "border-line"}`}
       >
         <div className="text-sm font-medium">{t.name}</div>
         <div className="flex flex-wrap gap-1.5"><Pill tone={t.tone}>{t.st}</Pill><span className="text-xs text-muted">{t.due}</span></div>
@@ -240,24 +245,25 @@ function Overview({ app }: { app: App }) {
     ["Repair estimate", app.uploaded ? "$4,850 · estimate p.2" : "Not uploaded"],
   ];
   return (
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(380px,1fr))] items-start gap-5 px-8 py-6">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(380px,100%),1fr))] items-start gap-5 px-5 py-6 md:px-8">
       <div className="flex flex-col gap-5">
         <div className="grid grid-cols-3 gap-3.5">
           <Stat label="Evidence ready" value={app.evidence} />
-          <Stat label="Proposed payout" value="$4,350" note={s.approved ? "Approved" : "Pending human review"} noteClass={s.approved ? "text-ok" : "text-[#8A5A0B]"} />
+          <Stat label="Proposed payout" value="$4,350" note={s.approved ? "Approved" : "Pending human review"} noteClass={s.approved ? "text-ok" : "text-warn"} />
           <Stat label="Open tasks" value={app.openTasks} note={app.ready ? "None blocking" : `${app.blocking.length} blocking`} noteClass={app.ready ? "text-ok" : "text-danger"} />
         </div>
         <div className={`${card} flex flex-col gap-3 p-5`}>
-          <div className="flex items-center gap-2.5"><Tag tone="indigo">AI FINDING</Tag><div className="text-base font-semibold">Investigation summary</div></div>
+          <div className="flex items-center gap-2.5"><Tag tone="indigo">AI finding</Tag><div className="text-base font-semibold">Investigation summary</div></div>
           <div className="text-[15px]/[1.6] text-pretty text-soft">{summary}</div>
           <div className="rounded-lg bg-brand-soft px-3.5 py-3 text-sm/[1.5]">
             <b>Recommended next action:</b>{" "}
             {s.approved ? "None. Settlement approved." : app.ready ? "Review the deterministic payout and approve or return the claim." : "Resolve blocking tasks before settlement approval."}
           </div>
         </div>
+        <EvidenceGallery />
         {s.damage !== "done" && (
-          <div className="flex flex-wrap gap-3.5 rounded-xl border border-[#F0D9A8] bg-white px-5 py-[18px]">
-            <Tag tone="amber">CONFLICT</Tag>
+          <div className="flex flex-wrap gap-3.5 rounded-xl border border-warn-line bg-card px-5 py-[18px]">
+            <Tag tone="amber">Conflict</Tag>
             <div className="flex min-w-[240px] flex-1 flex-col gap-1.5">
               <div className="text-sm font-semibold">Damage location differs between sources</div>
               <div className="text-sm/[1.5] text-soft">
@@ -273,7 +279,7 @@ function Overview({ app }: { app: App }) {
       </div>
       <div className="flex flex-col gap-5">
         <div className={`${card} flex flex-col p-5`}>
-          <div className="mb-2.5 flex items-center gap-2.5"><Tag tone="green">VERIFIED</Tag><div className="text-base font-semibold">Facts</div></div>
+          <div className="mb-2.5 flex items-center gap-2.5"><Tag tone="green">Verified</Tag><div className="text-base font-semibold">Facts</div></div>
           {facts.map(([k, v]) => <Row key={k} k={k}>{v}</Row>)}
         </div>
         <div className={`${card} flex flex-col gap-2.5 p-5`}>
@@ -297,15 +303,15 @@ function Stat({ label, value, note, noteClass }: { label: string; value: string 
 
 type Doc = {
   name: string; status: string; sColor: string; available: boolean; title: string; sub: string;
-  lines: [string, string][]; fields: [string, string, string][]; total?: string; note?: string; emptyText?: string; video?: string;
+  lines: [string, string][]; fields: [string, string, string][]; total?: string; note?: string; emptyText?: string;
 };
 
 function Evidence({ app }: { app: App }) {
   const { s, set, log, say } = app;
   const [estStatus, estColor] = {
     missing: ["Not uploaded", "text-danger"],
-    uploading: ["Uploading", "text-[#1A4FB0]"],
-    review: ["Review required", "text-[#8A5A0B]"],
+    uploading: ["Uploading", "text-info"],
+    review: ["Review required", "text-warn"],
     verified: ["Verified", "text-ok"],
   }[s.estimate];
   const ok = "text-ok";
@@ -346,25 +352,17 @@ function Evidence({ app }: { app: App }) {
       lines: [["Report no.", "NYPD-SIM-20431"], ["Date", "Dec 3, 2026"], ["Location", "Brooklyn, NY"], ["Injuries", "None"]],
       fields: app.policeDone ? [["Matches intake", "Yes", "p.1"]] : [], emptyText: "No police report yet. Approve the records request on the Investigation tab.",
     },
-    {
-      name: s.dashcam?.name ?? "dashcam_footage.mp4", status: s.dashcam ? "Review required" : "Not uploaded", sColor: s.dashcam ? "text-[#8A5A0B]" : "text-muted",
-      available: !!s.dashcam, title: "Dashcam footage", video: s.dashcam?.url, lines: [],
-      sub: s.dashcam?.sample ? "Uploaded by Alex Morgan · real clip, public domain via Wikimedia Commons" : "Uploaded by Alex Morgan",
-      fields: s.dashcam?.sample ? [["Duration", "0:15", ""], ["Camera clock", "Jan 23, 2025 08:36", "00:00"], ["View", "Front, city traffic", "00:00"]] : [],
-      note: s.dashcam?.sample ? "Camera clock reads Jan 23, 2025, not Dec 3, 2026. Dashcam clocks are often unset; confirm with the insured. Not a finding of fraud." : "",
-      emptyText: "No dashcam footage. Switch to the insured view to send a clip.",
-    },
   ];
   const doc = docs[s.docSel];
   return (
-    <div className="grid flex-1 grid-cols-[repeat(auto-fit,minmax(260px,1fr))] items-start">
+    <div className="grid flex-1 grid-cols-[repeat(auto-fit,minmax(min(260px,100%),1fr))] items-start">
       <div className="flex flex-col gap-1 border-r border-line px-3 py-4">
         <div className="px-2 pb-1.5 text-xs font-medium text-muted">Documents</div>
         {docs.map((d, i) => (
           <button
             key={d.name}
             onClick={() => set({ docSel: i })}
-            className={`cursor-pointer rounded-lg border p-2.5 text-left hover:bg-white ${s.docSel === i ? "border-[#B9C6E2] bg-white" : "border-transparent"}`}
+            className={`cursor-pointer rounded-lg border p-2.5 text-left hover:bg-card ${s.docSel === i ? "border-brand-line bg-card" : "border-transparent"}`}
           >
             <div className="text-sm font-medium break-all">{d.name}</div>
             <div className={`text-xs ${d.sColor}`}>{d.status}</div>
@@ -374,33 +372,32 @@ function Evidence({ app }: { app: App }) {
       <div className="flex min-w-0 flex-col gap-2.5 p-5">
         <div className="flex flex-wrap justify-between gap-3 text-[13px] text-muted"><span>Signed preview link expires in 5 min</span><span>{doc.name}</span></div>
         {doc.available ? (
-          <div className="flex flex-col gap-3.5 rounded-md border border-line bg-white p-6 shadow-[0_2px_8px_rgba(20,33,61,.06)]">
+          <div className="flex flex-col gap-3.5 rounded-md border border-line bg-card p-6 shadow-[0_2px_8px_rgba(20,33,61,.06)]">
             <div className="flex justify-between gap-3">
               <div className="text-base font-semibold">{doc.title}</div>
-              <div className="font-mono text-[11px] font-medium text-faint">{doc.video ? "VIDEO" : "SYNTHETIC FIXTURE"}</div>
+              <div className="text-xs text-faint">Sample document</div>
             </div>
             <div className="text-[13px] text-muted">{doc.sub}</div>
             <div className="h-px bg-line2" />
-            {doc.video && <video key={doc.video} src={doc.video} controls muted playsInline className="w-full rounded-md bg-black" />}
             {doc.lines.map(([k, v]) => <div key={k} className="flex justify-between gap-4 text-sm"><span>{k}</span><span>{v}</span></div>)}
             {doc.total && (
-              <div className="-mx-2 flex justify-between rounded px-2 py-1.5 text-[15px] font-semibold outline-2 outline-[#E8C25A] bg-[#FFF6D6]">
+              <div className="-mx-2 flex justify-between rounded px-2 py-1.5 text-[15px] font-semibold outline-2 outline-hl-line bg-hl">
                 <span>Total</span><span>{doc.total}</span>
               </div>
             )}
           </div>
         ) : (
-          <div className="rounded-lg border-[1.5px] border-dashed border-input bg-white p-12 text-center text-sm/[1.6] text-muted">{doc.emptyText}</div>
+          <div className="rounded-lg border-[1.5px] border-dashed border-input bg-card p-12 text-center text-sm/[1.6] text-muted">{doc.emptyText}</div>
         )}
       </div>
-      <div className="flex flex-col gap-3.5 self-stretch border-l border-line bg-white p-5">
+      <div className="flex flex-col gap-3.5 self-stretch border-l border-line bg-card p-5">
         <div className="text-[15px] font-semibold">Extracted fields</div>
         <div className="flex flex-col">
           {doc.fields.map(([k, v, src]) => (
             <Row key={k} k={k}>{v} <span className="font-mono text-xs whitespace-nowrap text-brand">{src}</span></Row>
           ))}
         </div>
-        {doc.note && <div className="rounded-lg bg-[#FDF3E1] p-3 text-[13px]/[1.5] text-[#5B3B07]">{doc.note}</div>}
+        {doc.note && <div className="rounded-lg bg-warn-bg p-3 text-[13px]/[1.5] text-warn-strong">{doc.note}</div>}
         <div className="rounded-lg bg-paper p-3 text-[13px]/[1.5] text-soft">Text inside documents is treated as data. Instructions found in files are ignored.</div>
         <div className="flex-1" />
         {s.docSel === 0 && s.estimate === "review" && (
@@ -415,7 +412,7 @@ function Evidence({ app }: { app: App }) {
             Mark verified
           </button>
         )}
-        {s.docSel === 0 && s.estimate === "verified" && <div className="rounded-lg bg-[#E6F4EC] px-3 py-2.5 text-[13px] font-medium text-ok">Verified by J. Rivera</div>}
+        {s.docSel === 0 && s.estimate === "verified" && <div className="rounded-lg bg-ok-bg px-3 py-2.5 text-[13px] font-medium text-ok">Verified by J. Rivera</div>}
       </div>
     </div>
   );
@@ -425,12 +422,12 @@ function Investigation({ app }: { app: App }) {
   const { s, set, log, say } = app;
   const steps = ["Identify agency", "Research procedure", "Required fields", "Adjuster approval", "Track response", "Process report"];
   const stepColor = (i: number) =>
-    i < 3 ? "bg-[#1E7B4F]"
-    : i === 3 ? (s.police === "open" ? "bg-brand" : "bg-[#1E7B4F]")
-    : i === 4 ? (app.policeDone ? "bg-[#1E7B4F]" : s.police === "sent" ? "bg-brand" : "bg-line")
-    : app.policeDone ? "bg-[#1E7B4F]" : "bg-line";
+    i < 3 ? "bg-ok-solid"
+    : i === 3 ? (s.police === "open" ? "bg-brand" : "bg-ok-solid")
+    : i === 4 ? (app.policeDone ? "bg-ok-solid" : s.police === "sent" ? "bg-brand" : "bg-line")
+    : app.policeDone ? "bg-ok-solid" : "bg-line";
   return (
-    <div className="flex flex-wrap items-start gap-5 px-8 py-6">
+    <div className="flex flex-wrap items-start gap-5 px-5 py-6 md:px-8">
       <div className="flex flex-[1_1_240px] flex-col gap-2.5">
         <div className="text-xs font-medium text-muted">Tasks ({app.openTasks} open)</div>
         <TaskList app={app} big />
@@ -443,9 +440,9 @@ function Investigation({ app }: { app: App }) {
                 <div className="text-lg font-semibold">Obtain police report</div>
                 <div className="mt-1 text-sm text-muted">Police attended per voice intake, but no report has been uploaded. Blocks settlement approval.</div>
               </div>
-              <Tag tone="grey">SIMULATED · NOTHING IS SENT</Tag>
+              <Tag tone="grey">Simulated: nothing is sent</Tag>
             </div>
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(96px,1fr))] gap-x-2 gap-y-2.5">
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(96px,100%),1fr))] gap-x-2 gap-y-2.5">
               {steps.map((label, i) => (
                 <div key={label} className="flex flex-col gap-1.5">
                   <div className={`h-1 rounded ${stepColor(i)}`} />
@@ -453,7 +450,7 @@ function Investigation({ app }: { app: App }) {
                 </div>
               ))}
             </div>
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-3.5 text-sm/[1.5]">
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(240px,100%),1fr))] gap-3.5 text-sm/[1.5]">
               <div className="flex flex-col gap-2 rounded-[10px] border border-line2 p-3.5">
                 <div className="text-xs font-medium text-muted">Agency and procedure</div>
                 <div>NYPD precinct of occurrence (to confirm from intake location)</div>
@@ -471,7 +468,7 @@ function Investigation({ app }: { app: App }) {
               </div>
             </div>
             <div className="flex flex-col gap-2">
-              <div className="flex items-center gap-2.5"><Tag tone="indigo">AI DRAFT</Tag><div className="text-sm font-medium">Records request</div></div>
+              <div className="flex items-center gap-2.5"><Tag tone="indigo">AI draft</Tag><div className="text-sm font-medium">Records request</div></div>
               <textarea
                 value={s.draft}
                 onChange={(e) => set({ draft: e.target.value })}
@@ -486,10 +483,10 @@ function Investigation({ app }: { app: App }) {
               </div>
             )}
             {s.police === "sent" && (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-[#E8EFFC] px-3.5 py-3">
-                <span className="text-sm text-[#1A4FB0]">Request approved and marked as sent (simulated). Awaiting response from the precinct.</span>
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-info-bg px-3.5 py-3">
+                <span className="text-sm text-info">Request approved and marked as sent (simulated). Awaiting response from the precinct.</span>
                 <button
-                  className={`${btn2} border-brand text-[#1A4FB0]`}
+                  className={`${btn2} border-brand text-info`}
                   onClick={() => {
                     set({ police: "done" });
                     log("System", "Police report received (simulated) and matched to intake");
@@ -500,7 +497,7 @@ function Investigation({ app }: { app: App }) {
                 </button>
               </div>
             )}
-            {app.policeDone && <div className="rounded-lg bg-[#E6F4EC] px-3.5 py-3 text-sm text-ok">Report received (simulated) and matches intake · task completed</div>}
+            {app.policeDone && <div className="rounded-lg bg-ok-bg px-3.5 py-3 text-sm text-ok">Report received (simulated) and matches intake · task completed</div>}
           </>
         )}
         {s.invTask === "est" && (
@@ -537,7 +534,7 @@ function Investigation({ app }: { app: App }) {
                 </button>
               </div>
             ) : (
-              <div className="rounded-lg bg-[#E6F4EC] px-3.5 py-3 text-sm text-ok">Resolved: rear scuffing pre-dates this loss and is excluded.</div>
+              <div className="rounded-lg bg-ok-bg px-3.5 py-3 text-sm text-ok">Resolved: rear scuffing pre-dates this loss and is excluded.</div>
             )}
           </>
         )}
@@ -555,7 +552,7 @@ function Settlement({ app }: { app: App }) {
     ["Deductible", "policy p.4", "− $500.00"],
   ];
   return (
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(380px,1fr))] items-start gap-5 px-8 py-6">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(380px,100%),1fr))] items-start gap-5 px-5 py-6 md:px-8">
       <div className={`${card} flex flex-col gap-[18px] p-6`}>
         <div className="flex items-center justify-between"><div className="text-base font-semibold">Proposed settlement</div><Pill tone="green">Coverage supported</Pill></div>
         <div className="flex flex-col text-[15px]">
@@ -575,25 +572,25 @@ function Settlement({ app }: { app: App }) {
       </div>
       <div className="flex flex-col gap-5">
         {!app.ready && !s.approved && (
-          <div className="flex flex-col gap-2 rounded-xl border border-[#F2C9C4] bg-[#FDECEA] px-5 py-[18px]">
+          <div className="flex flex-col gap-2 rounded-xl border border-danger-line bg-danger-bg px-5 py-[18px]">
             <div className="text-[15px] font-semibold text-danger">Approval blocked</div>
-            <div className="text-sm/[1.5] text-[#5E1A12]">
+            <div className="text-sm/[1.5] text-danger-strong">
               {app.blocking.length} blocking task{app.blocking.length > 1 ? "s are" : " is"} open: {app.blocking.map((t) => t.name).join(", ")}.
             </div>
             <button className={`${link} self-start text-sm font-medium`} onClick={() => set({ tab: "investigation" })}>Go to tasks</button>
           </div>
         )}
         {app.ready && !s.approved && (
-          <div className="flex flex-col gap-1.5 rounded-xl border border-[#BFE0CC] bg-[#E6F4EC] px-5 py-[18px]">
+          <div className="flex flex-col gap-1.5 rounded-xl border border-ok-line bg-ok-bg px-5 py-[18px]">
             <div className="text-[15px] font-semibold text-ok">Ready for review</div>
-            <div className="text-sm/[1.5] text-[#14412A]">No blocking tasks. Police report received and repair estimate verified.</div>
+            <div className="text-sm/[1.5] text-ok-strong">No blocking tasks. Police report received and repair estimate verified.</div>
           </div>
         )}
         {s.approved ? (
-          <div className="flex flex-col gap-1.5 rounded-xl border border-[#BFE0CC] bg-[#E6F4EC] px-5 py-[18px]">
+          <div className="flex flex-col gap-1.5 rounded-xl border border-ok-line bg-ok-bg px-5 py-[18px]">
             <div className="text-[15px] font-semibold text-ok">Settlement approved · $4,350.00</div>
-            <div className="text-sm/[1.5] text-[#14412A]">Approved by J. Rivera. Audit event written and the insured&apos;s portal updated. Payment simulated.</div>
-            <div className="text-[13px]/[1.5] text-[#14412A]">Reason: {s.reason}</div>
+            <div className="text-sm/[1.5] text-ok-strong">Approved by J. Rivera. Audit event written and the insured&apos;s portal updated. Payment simulated.</div>
+            <div className="text-[13px]/[1.5] text-ok-strong">Reason: {s.reason}</div>
           </div>
         ) : (
           <div className={`${card} flex flex-col gap-3 p-5`}>
@@ -634,14 +631,14 @@ function Settlement({ app }: { app: App }) {
 const RULES: [string, string, string, string, string, string, Tone][] = [
   ["NY", "Collision report request: precinct within 30 days of filing, then NY DMV", "nyc.gov/nypd", "Yes", "", "Reviewed · v1", "green"],
   ["NY", "Written no-fault injury claim notice, generally within 30 days, subject to exceptions", "dfs.ny.gov", "No · no injury reported", "text-muted", "Reviewed · v1", "green"],
-  ["NY", "Claim acknowledgment timing (Regulation 64)", "dfs.ny.gov", "Pending review", "text-[#8A5A0B]", "Research pending", "amber"],
+  ["NY", "Claim acknowledgment timing (Regulation 64)", "dfs.ny.gov", "Pending review", "text-warn", "Research pending", "amber"],
   ["CA", "SR-1 report within 10 days for qualifying injuries, deaths or property damage over $1,000", "dmv.ca.gov", "No · comparison only", "text-muted", "Research only", "grey"],
 ];
 
 function Compliance() {
   const cols = "grid grid-cols-[60px_minmax(0,2fr)_minmax(0,1fr)_160px_150px] gap-3.5 px-[18px]";
   return (
-    <div className="flex flex-col gap-5 px-8 py-7">
+    <div className="flex flex-col gap-5 px-5 py-6 md:px-8 md:py-7">
       <div>
         <div className="text-2xl font-semibold">Compliance</div>
         <div className="mt-1 text-sm text-muted">Reviewed rules apply to claims. Research results stay as candidates until a reviewer approves them.</div>
@@ -656,7 +653,7 @@ function Compliance() {
             </div>
           ))}
           <div className="px-1.5 text-lg text-faint">→</div>
-          <div className="rounded-lg bg-[#E6F4EC] px-3.5 py-2.5">
+          <div className="rounded-lg bg-ok-bg px-3.5 py-2.5">
             <div className="text-xs text-ok">Resolved</div>
             <div className="text-[15px] font-semibold text-ok">New York · no conflict</div>
           </div>
@@ -693,7 +690,7 @@ function Analytics({ app }: { app: App }) {
     "Duplicate webhook → one claim",
   ];
   return (
-    <div className="flex flex-col gap-5 px-8 py-7">
+    <div className="flex flex-col gap-5 px-5 py-6 md:px-8 md:py-7">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="text-2xl font-semibold">Analytics</div>
@@ -701,7 +698,7 @@ function Analytics({ app }: { app: App }) {
         </div>
         <button className={btn} onClick={() => app.say("The evaluation runner isn't connected in this demo.")}>Run evaluation suite</button>
       </div>
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(380px,1fr))] gap-5">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(380px,100%),1fr))] gap-5">
         <div className={`${card} flex flex-col p-5`}>
           <div className="mb-2.5 text-[15px] font-semibold">Trace · <span className="font-mono">CLM-1042</span> analysis run</div>
           {traces.map((t) => (
