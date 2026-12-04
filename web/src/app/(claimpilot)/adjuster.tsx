@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useApp, type App, type Tab, type TaskId } from "./claimpilot";
+import { AdjusterReview } from "./review";
 import { btn, btn2, card, link, Pill, Row, Tag, type Tone } from "./ui";
 
 const API = process.env.NEXT_PUBLIC_API_URL;
@@ -56,7 +57,7 @@ function Queue({ app }: { app: App }) {
   };
   const all: QRow[] = [
     demo,
-    ...claims.map((c) => ({
+    ...claims.filter((c) => c.claim_number !== demo.id).map((c) => ({
       id: c.claim_number, name: c.customer_name, veh: `${c.product[0].toUpperCase()}${c.product.slice(1)} · ${c.policy_number}`, incident: c.description,
       date: shortDate(c.incident_date), status: LIVE_STATUS[c.status]?.[0] ?? c.status, tone: LIVE_STATUS[c.status]?.[1] ?? "grey",
       block: "None", blocking: false, adj: "Unassigned",
@@ -181,6 +182,7 @@ function ClaimView({ app }: { app: App }) {
           ))}
         </div>
       </div>
+      <AdjusterReview />
       {s.tab === "overview" && <Overview app={app} />}
       {s.tab === "evidence" && <Evidence app={app} />}
       {s.tab === "investigation" && <Investigation app={app} />}
